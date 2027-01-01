@@ -52,8 +52,13 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => navigate('login')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Sign In
+                <button type="button" onClick={() => navigate('buyer-login')} className="cursor-pointer hover:text-[var(--ink)]">
+                  Buyer Login
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigate('seller-login')} className="cursor-pointer hover:text-[var(--ink)]">
+                  Seller Login
                 </button>
               </li>
             </ul>

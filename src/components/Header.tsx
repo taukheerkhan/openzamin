@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Building2,
   LogOut,
   Menu,
   Moon,
@@ -24,44 +25,37 @@ export const Header: React.FC = () => {
     setDisplayUnit,
     theme,
     toggleTheme,
-    savedIds,
-    inquiries,
     compareIds,
     setCompareOpen,
   } = useOpenZamin();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const pendingSellerLeads = inquiries.filter((i) => i.sellerStatus === 'Pending').length;
 
   const go = (target: RouteName) => {
     setMenuOpen(false);
     navigate(target);
   };
 
-  const navItems: Array<{ id: string; label: string; target: RouteName; badge?: number }> = [
-    { id: 'nav-browse', label: 'Explore', target: 'home' },
-    { id: 'nav-tools', label: 'Tools', target: 'tools' },
-    { id: 'nav-buyer', label: 'Saved', target: 'buyer', badge: savedIds.length },
-    { id: 'nav-seller', label: 'My Listings', target: 'seller', badge: pendingSellerLeads },
-    { id: 'nav-legal', label: 'Safety', target: 'legal' },
-  ];
-
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--header-bg)]">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[58px] sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--header-bg)] shadow-[0_1px_4px_rgba(0,41,112,0.06)]">
+      <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => go('home')}
-          className="shrink-0 cursor-pointer text-left transition-opacity hover:opacity-80"
+          className="shrink-0 cursor-pointer text-left hover:opacity-85"
           aria-label="OpenZamin home"
           id="nav-brand-home"
         >
           <Logo size="sm" />
         </button>
 
-        {/* Quiet Apple-style single-row desktop/tablet links */}
-        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
-          {navItems.map((item) => {
+        {/* Clean central links */}
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {[
+            { id: 'nav-browse', label: 'Plots', target: 'home' as const },
+            { id: 'nav-tools', label: 'Tools & Portals', target: 'tools' as const },
+            { id: 'nav-legal', label: 'Safety', target: 'legal' as const },
+          ].map((item) => {
             const active = route === item.target;
             return (
               <button
@@ -69,27 +63,20 @@ export const Header: React.FC = () => {
                 id={item.id}
                 type="button"
                 onClick={() => go(item.target)}
-                className={`relative cursor-pointer whitespace-nowrap py-1 text-[12.5px] transition-colors ${
+                className={`cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-bold transition-colors ${
                   active
-                    ? 'font-semibold text-[var(--ink)]'
-                    : 'font-normal text-[var(--ink-subtle)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--sky-soft)] text-[var(--primary)]'
+                    : 'text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]'
                 }`}
               >
-                <span>{item.label}</span>
-                {item.badge ? (
-                  <span className="ml-1 tabular text-[11px] text-[var(--primary)] font-semibold">
-                    {item.badge}
-                  </span>
-                ) : null}
-                {active && (
-                  <span className="absolute inset-x-0 -bottom-[17px] h-[1.5px] bg-[var(--ink)] sm:-bottom-[19px]" />
-                )}
+                {item.label}
               </button>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        {/* Right controls: SEPARATE Buyer Login & Seller Login buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <label className="sr-only" htmlFor="header-unit-select">
             Display area unit
           </label>
@@ -97,8 +84,8 @@ export const Header: React.FC = () => {
             id="header-unit-select"
             value={displayUnit}
             onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
-            className="hidden h-8 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--border-strong)] xl:block"
-            title="Convert all plot areas & rates"
+            className="hidden h-9 cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--ink)] xl:block"
+            title="Convert plot units"
           >
             {ALL_UNITS.map((u) => (
               <option key={u} value={u}>
@@ -112,7 +99,7 @@ export const Header: React.FC = () => {
               id="nav-compare-btn"
               type="button"
               onClick={() => setCompareOpen(true)}
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-[11.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
             >
               <Scale className="h-3.5 w-3.5 text-[var(--primary)]" />
               <span className="hidden sm:inline">Compare</span>
@@ -124,144 +111,164 @@ export const Header: React.FC = () => {
             id="nav-theme-toggle"
             type="button"
             onClick={toggleTheme}
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           {currentUser ? (
-            <div className="hidden items-center gap-1 md:flex">
+            <div className="hidden items-center gap-1.5 md:flex">
               <button
-                id="nav-user-btn"
+                id="nav-buyer-hub-btn"
                 type="button"
-                onClick={() => go(currentUser.role === 'seller' ? 'seller' : 'buyer')}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-                title={`${currentUser.name} (${currentUser.role})`}
+                onClick={() => go('buyer')}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#00a8e8] bg-[var(--sky-soft)] px-3 text-xs font-bold text-[#0070b8] dark:text-sky-300"
               >
-                <User className="h-3.5 w-3.5 text-[var(--primary)]" />
-                <span className="max-w-[90px] truncate">{currentUser.name.split(' ')[0]}</span>
+                <User className="h-3.5 w-3.5" />
+                <span>Buyer Hub</span>
+              </button>
+              <button
+                id="nav-seller-hub-btn"
+                type="button"
+                onClick={() => go('seller')}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#002970] px-3 text-xs font-bold text-white hover:bg-[#001f57]"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                <span>Seller Hub</span>
               </button>
               <button
                 id="nav-logout-btn"
                 type="button"
                 onClick={logout}
                 aria-label="Sign out"
-                title="Sign out"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-subtle)] hover:bg-[var(--surface-alt)] hover:text-[var(--danger-ink)]"
+                title={`Sign out (${currentUser.name})`}
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] text-[var(--ink-subtle)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)]"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <button
-              id="nav-login-btn"
-              type="button"
-              onClick={() => go('login')}
-              className="hidden h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium text-[var(--ink-subtle)] transition-colors hover:text-[var(--ink)] md:inline-flex"
-            >
-              Sign in
-            </button>
+            <div className="hidden items-center gap-1.5 md:flex">
+              <button
+                id="nav-buyer-login-btn"
+                type="button"
+                onClick={() => go('buyer-login')}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#00a8e8] bg-[var(--surface)] px-3 text-xs font-bold text-[#0070b8] transition-colors hover:bg-[var(--sky-soft)] dark:text-sky-300"
+              >
+                <User className="h-3.5 w-3.5" />
+                <span>Buyer Login</span>
+              </button>
+              <button
+                id="nav-seller-login-btn"
+                type="button"
+                onClick={() => go('seller-login')}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#002970] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#001f57]"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                <span>Seller Login</span>
+              </button>
+            </div>
           )}
 
           <button
             id="nav-post-plot"
             type="button"
             onClick={() => go('post')}
-            className="hidden h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[var(--ink)] px-3.5 text-[12px] font-medium text-[var(--bg)] transition-opacity hover:opacity-85 sm:inline-flex"
+            className="hidden h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl bg-[#00a8e8] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0092cc] lg:inline-flex"
           >
-            <Plus className="h-3.5 w-3.5 shrink-0" />
-            <span>Post Plot</span>
+            <Plus className="h-3.5 w-3.5" />
+            <span>Post Free</span>
           </button>
 
-          {/* Clean mobile menu toggle (replaces bottom bar) */}
+          {/* Mobile slide-down menu toggle (zero bottom bar) */}
           <button
             id="nav-mobile-menu-btn"
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] hover:bg-[var(--surface-alt)] md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--surface-alt)] md:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Solid opaque slide-down mobile menu (zero glass, zero bottom bar) */}
+      {/* Solid Mobile Dropdown Menu — Separate Buyer Login & Seller Login clearly shown */}
       {menuOpen && (
         <div className="border-t border-[var(--border)] bg-[var(--header-bg)] md:hidden">
-          <nav aria-label="Mobile menu" className="mx-auto max-w-7xl divide-y divide-[var(--border)] px-5 py-2">
-            {navItems.map((item) => {
-              const active = route === item.target;
-              return (
+          <div className="mx-auto max-w-7xl space-y-3 px-4 py-4">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => go(currentUser ? 'buyer' : 'buyer-login')}
+                className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#00a8e8] text-xs font-bold text-white"
+              >
+                <User className="h-4 w-4" />
+                <span>{currentUser ? 'Buyer Hub' : 'Buyer Login'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => go(currentUser ? 'seller' : 'seller-login')}
+                className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#002970] text-xs font-bold text-white"
+              >
+                <Building2 className="h-4 w-4" />
+                <span>{currentUser ? 'Seller Hub' : 'Seller Login'}</span>
+              </button>
+            </div>
+
+            <nav aria-label="Mobile links" className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4">
+              {[
+                { label: 'Explore Plots', target: 'home' as const },
+                { label: 'Post a Plot Free', target: 'post' as const },
+                { label: 'Tools & Govt Portals', target: 'tools' as const },
+                { label: 'Safety & Legal Terms', target: 'legal' as const },
+              ].map((item) => (
                 <button
                   key={item.target}
                   type="button"
                   onClick={() => go(item.target)}
-                  className={`flex w-full cursor-pointer items-center justify-between py-3.5 text-left text-[15px] ${
-                    active ? 'font-semibold text-[var(--ink)]' : 'font-normal text-[var(--ink-muted)]'
+                  className={`flex w-full cursor-pointer items-center justify-between py-3 text-left text-[14px] ${
+                    route === item.target ? 'font-bold text-[var(--primary)]' : 'font-medium text-[var(--ink)]'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {item.badge ? (
-                    <span className="tabular text-xs font-semibold text-[var(--primary)]">{item.badge}</span>
-                  ) : null}
                 </button>
-              );
-            })}
+              ))}
+            </nav>
 
-            <div className="flex flex-col gap-2.5 py-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-[var(--ink-subtle)]">Display unit</span>
-                <select
-                  value={displayUnit}
-                  onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
-                  className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--ink)]"
-                >
-                  {ALL_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {UNIT_LABELS[u]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => go('post')}
-                className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] text-sm font-medium text-[var(--bg)]"
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-medium text-[var(--ink-subtle)]">Display unit</span>
+              <select
+                value={displayUnit}
+                onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
+                className="h-8 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink)]"
               >
-                <Plus className="h-4 w-4" />
-                <span>Post a Plot Free</span>
-              </button>
+                {ALL_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {UNIT_LABELS[u]}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              {currentUser ? (
-                <div className="flex items-center justify-between pt-1 text-xs text-[var(--ink-muted)]">
-                  <span>Signed in as <strong>{currentUser.name}</strong></span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      logout();
-                      setMenuOpen(false);
-                    }}
-                    className="cursor-pointer font-semibold text-[var(--danger-ink)]"
-                  >
-                    Sign out
-                  </button>
-                </div>
-              ) : (
+            {currentUser && (
+              <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-muted)]">
+                <span>Signed in: <strong>{currentUser.name}</strong></span>
                 <button
                   type="button"
-                  onClick={() => go('login')}
-                  className="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-sm font-medium text-[var(--ink)]"
+                  onClick={() => {
+                    logout();
+                    setMenuOpen(false);
+                  }}
+                  className="cursor-pointer font-bold text-[var(--danger-ink)]"
                 >
-                  Sign in / Demo Account
+                  Sign out
                 </button>
-              )}
-            </div>
-          </nav>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </header>
