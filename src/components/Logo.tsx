@@ -8,11 +8,12 @@ interface LogoProps {
 export const Logo: React.FC<LogoProps> = ({ compact = false, size = 'md' }) => {
   const uid = useId().replace(/:/g, '');
   const bgId = `oz-mark-${uid}`;
-  const dim = size === 'sm' ? 34 : size === 'lg' ? 48 : 38;
+  // Slightly refined, compact sizing with crisp billboard-ready silhouette
+  const dim = size === 'sm' ? 28 : size === 'lg' ? 42 : 34;
 
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
-      {/* Bold billboard-ready geometric OZ land mark — legible at 16px and from afar */}
+    <span className="inline-flex items-center gap-2 select-none">
+      {/* Architectural charcoal-terracotta plot-grid mark with open boundary corner pin */}
       <svg
         width={dim}
         height={dim}
@@ -24,28 +25,27 @@ export const Logo: React.FC<LogoProps> = ({ compact = false, size = 'md' }) => {
       >
         <defs>
           <linearGradient id={bgId} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#166534" />
-            <stop offset="100%" stopColor="#0f3d21" />
+            <stop offset="0%" stopColor="#26231f" />
+            <stop offset="100%" stopColor="#141210" />
           </linearGradient>
         </defs>
-        <rect width="48" height="48" rx="12" fill={`url(#${bgId})`} />
-        {/* Thick geometric O-frame representing open land boundary */}
+        <rect width="48" height="48" rx="13" fill={`url(#${bgId})`} />
+        {/* Clean stepped Z-parcel geometry representing surveyed land plots */}
         <path
-          d="M14 35V19C14 15.134 17.134 12 21 12H27C30.866 12 34 15.134 34 19V29C34 32.866 30.866 36 27 36H14"
+          d="M12 16H30L18 32H36"
           stroke="#FFFFFF"
-          strokeWidth="5"
+          strokeWidth="5.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* High-contrast plot corner cut / beacon */}
-        <path d="M16 34L32 16" stroke="#D9F99D" strokeWidth="4.2" strokeLinecap="round" />
-        <circle cx="33" cy="14.5" r="4.2" fill="#D9F99D" />
+        {/* Warm terracotta corner beacon */}
+        <circle cx="35.5" cy="15.5" r="4.5" fill="#E88462" />
       </svg>
 
       {!compact && (
         <span
           className={`leading-none font-extrabold tracking-[-0.04em] text-[var(--ink)] ${
-            size === 'lg' ? 'text-[26px]' : size === 'sm' ? 'text-[20px]' : 'text-[22px]'
+            size === 'lg' ? 'text-[24px]' : size === 'sm' ? 'text-[18px]' : 'text-[21px]'
           }`}
         >
           Open<span className="text-[var(--primary)]">Zamin</span>

@@ -25,7 +25,7 @@ const ToastBanner: React.FC = () => {
       aria-live="polite"
       className="pointer-events-none fixed bottom-20 left-1/2 z-[70] -translate-x-1/2"
     >
-      <div className="animate-modal-rise inline-flex items-center gap-2 rounded-full bg-[#141916] px-4 py-2.5 text-xs font-semibold text-white shadow-xl dark:bg-white dark:text-neutral-900">
+      <div className="animate-modal-rise inline-flex items-center gap-2 rounded-full bg-[#1a1917] px-4 py-2.5 text-xs font-semibold text-white shadow-xl dark:bg-white dark:text-neutral-900">
         <Icon className="h-4 w-4 shrink-0" />
         <span>{toast.message}</span>
       </div>

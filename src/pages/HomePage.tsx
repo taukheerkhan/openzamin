@@ -141,7 +141,7 @@ export const HomePage: React.FC = () => {
           {/* Elevated pill search bar covering all 28 States + 8 UTs */}
           <form
             onSubmit={handleSearch}
-            className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_10px_34px_-14px_rgba(20,25,22,0.14)] transition-shadow focus-within:border-[var(--border-strong)] focus-within:shadow-[0_12px_38px_-14px_rgba(20,83,45,0.22)] sm:flex sm:items-center sm:gap-1 sm:rounded-full sm:p-1.5"
+            className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_10px_34px_-14px_rgba(26,25,23,0.14)] transition-shadow focus-within:border-[var(--border-strong)] focus-within:shadow-[0_12px_38px_-14px_rgba(166,61,36,0.2)] sm:flex sm:items-center sm:gap-1 sm:rounded-full sm:p-1.5"
           >
             <div className="flex flex-1 items-center gap-2.5 px-3 py-2 sm:py-0 sm:pl-4">
               <Search className="h-[18px] w-[18px] shrink-0 text-[var(--primary)]" />

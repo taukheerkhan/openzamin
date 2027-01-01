@@ -62,28 +62,28 @@ export const Header: React.FC = () => {
             <Logo size="sm" />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               id="nav-theme-toggle"
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
 
             {currentUser ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   id="nav-user-btn"
                   type="button"
                   onClick={() => navigate(currentUser.role === 'seller' ? 'seller' : 'buyer')}
-                  className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-[12.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
                 >
                   <User className="h-3.5 w-3.5 text-[var(--primary)]" />
-                  <span className="max-w-[96px] truncate">{currentUser.name.split(' ')[0]}</span>
+                  <span className="max-w-[90px] truncate">{currentUser.name.split(' ')[0]}</span>
                 </button>
                 <button
                   id="nav-logout-btn"
@@ -91,9 +91,9 @@ export const Header: React.FC = () => {
                   onClick={logout}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--danger-ink)]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--danger-ink)]"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
@@ -101,7 +101,7 @@ export const Header: React.FC = () => {
                 id="nav-login-btn"
                 type="button"
                 onClick={() => navigate('login')}
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--primary)] px-4 text-[13px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--primary)] px-3.5 text-[12px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
               >
                 <User className="h-3.5 w-3.5" />
                 <span>Login</span>

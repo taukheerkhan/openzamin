@@ -501,7 +501,7 @@ export const SellerDashboardPage: React.FC = () => {
               return (
                 <article
                   key={plot.id}
-                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-shadow hover:shadow-[0_6px_24px_-16px_rgba(20,25,22,0.16)]"
+                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-shadow hover:shadow-[0_6px_24px_-16px_rgba(26,25,23,0.16)]"
                 >
                   {/* Clean summary row */}
                   <div className="p-5 sm:p-6">

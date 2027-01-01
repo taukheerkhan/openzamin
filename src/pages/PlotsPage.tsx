@@ -12,7 +12,7 @@ import { ONLY_STATES, ONLY_UTS } from '../data/india';
 import { useOpenZamin } from '../context/OpenZaminContext';
 import { PlotCard } from '../components/PlotCard';
 import type { AreaUnit, FacingDirection, PlotCategory, SellerRole, SortOption } from '../types';
-import { ALL_UNITS, UNIT_LABELS, daysSince, getFreshness, ratePerSqFt } from '../utils/land';
+import { ALL_UNITS, UNIT_LABELS, daysSince, ratePerSqFt } from '../utils/land';
 
 const CATEGORIES: Array<{ id: 'All' | PlotCategory; label: string }> = [
   { id: 'All', label: 'All Plots' },
@@ -91,7 +91,6 @@ export const PlotsPage: React.FC = () => {
       if (filters.utilitiesReady && !(p.waterAvailable && p.electricityAvailable)) return false;
       if (filters.negotiableOnly && !p.negotiable) return false;
       if (filters.clearTitleDeclared && p.docs.titleDeedAvailable !== 'Yes') return false;
-      if (filters.excludeStale && getFreshness(p.lastConfirmedAt).isStale) return false;
 
       if (q) {
         const haystack = [
@@ -103,6 +102,7 @@ export const PlotsPage: React.FC = () => {
           p.category,
           p.surveyPlotNo,
           p.sellerRole,
+          p.docs.layoutApproval,
         ]
           .join(' ')
           .toLowerCase();
@@ -126,7 +126,7 @@ export const PlotsPage: React.FC = () => {
           return b.areaSqFt - a.areaSqFt;
         case 'fresh':
         default:
-          return new Date(b.lastConfirmedAt).getTime() - new Date(a.lastConfirmedAt).getTime();
+          return new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
       }
     });
     return sorted;
@@ -147,7 +147,7 @@ export const PlotsPage: React.FC = () => {
       chips.push({ key: 'budget', label: b?.label ?? 'Budget set', clear: () => setFilters((f) => ({ ...f, maxPriceInr: null })) });
     }
     if (filters.minAreaSqFt !== null || filters.maxAreaSqFt !== null)
-      chips.push({ key: 'area', label: 'Area filter', clear: () => setFilters((f) => ({ ...f, minAreaSqFt: null, maxAreaSqFt: null })) });
+      chips.push({ key: 'area', label: 'Area set', clear: () => setFilters((f) => ({ ...f, minAreaSqFt: null, maxAreaSqFt: null })) });
     if (filters.maxAgeDays !== null)
       chips.push({ key: 'age', label: `Last ${filters.maxAgeDays}d`, clear: () => setFilters((f) => ({ ...f, maxAgeDays: null })) });
     if (filters.facing !== 'All')
@@ -166,8 +166,6 @@ export const PlotsPage: React.FC = () => {
       chips.push({ key: 'neg', label: 'Negotiable', clear: () => setFilters((f) => ({ ...f, negotiableOnly: false })) });
     if (filters.clearTitleDeclared)
       chips.push({ key: 'title', label: 'Title declared', clear: () => setFilters((f) => ({ ...f, clearTitleDeclared: false })) });
-    if (filters.excludeStale)
-      chips.push({ key: 'stale', label: 'Confirmed recently', clear: () => setFilters((f) => ({ ...f, excludeStale: false })) });
     return chips;
   }, [filters, setFilters]);
 
@@ -185,45 +183,46 @@ export const PlotsPage: React.FC = () => {
   );
 
   return (
-    <main className="w-full">
-      {/* Top seamless band with redesigned search bar */}
-      <section className="w-full border-b border-[var(--border)] bg-[var(--band)] py-8 sm:py-10">
+    <main className="w-full pb-12">
+      {/* Redesigned calm Search & Filter Band */}
+      <section className="w-full border-b border-[var(--border)] bg-[var(--band)] py-7 sm:py-9">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
-                {filters.category === 'All' ? 'All Plots' : `${filters.category} Plots`}
+              <h1 className="font-display text-[26px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+                {filters.category === 'All' ? 'Explore Plots' : `${filters.category} Plots`}
               </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-3 text-[13.5px] text-[var(--ink-subtle)]">
-                <span>Direct listings across Indian states &amp; union territories</span>
-                {activeChips.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const label = activeChips.slice(0, 3).map((c) => c.label).join(' · ');
-                      addSavedSearch(label, { ...filters });
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[var(--primary)] hover:underline"
-                  >
-                    <Bell className="h-3.5 w-3.5" />
-                    <span>Save alert</span>
-                  </button>
-                )}
-              </div>
+              <p className="mt-0.5 text-[13.5px] text-[var(--ink-subtle)]">
+                Browse direct land listings by city, budget, and authority approval
+              </p>
             </div>
+
+            {activeChips.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const label = activeChips.slice(0, 3).map((c) => c.label).join(' · ');
+                  addSavedSearch(label, { ...filters });
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--primary)] hover:border-[var(--primary)]"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span>Save alert</span>
+              </button>
+            )}
           </div>
 
-          {/* Elevated pill search bar */}
-          <div className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_8px_28px_-14px_rgba(20,25,22,0.12)] sm:flex sm:items-center sm:gap-1 sm:rounded-full sm:p-1.5">
-            <div className="flex flex-1 items-center gap-2.5 px-3 py-2 sm:py-0 sm:pl-4">
+          {/* Unified crisp search + location + budget + Filters bar */}
+          <div className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_8px_28px_-16px_rgba(26,25,23,0.14)] lg:flex lg:items-center lg:gap-1 lg:p-1.5">
+            <div className="flex flex-1 items-center gap-2.5 px-3 py-2 lg:py-0 lg:pl-4">
               <Search className="h-[18px] w-[18px] shrink-0 text-[var(--primary)]" />
               <input
                 id="plots-search-query"
                 type="text"
                 value={filters.query}
                 onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
-                placeholder="Search city, locality, PIN, or survey no..."
-                className="w-full bg-transparent text-[14.5px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
+                placeholder="City, locality, PIN, or approval..."
+                className="w-full bg-transparent text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
               />
               {filters.query && (
                 <button
@@ -237,14 +236,14 @@ export const PlotsPage: React.FC = () => {
               )}
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-2 sm:mt-0 sm:flex-nowrap sm:border-t-0 sm:border-l sm:pt-0 sm:pl-2">
-              <div className="relative flex flex-1 items-center sm:w-[178px] sm:flex-none">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-2 lg:mt-0 lg:flex-nowrap lg:border-t-0 lg:border-l lg:pt-0 lg:pl-2">
+              <div className="relative flex min-w-[130px] flex-1 items-center lg:w-[165px] lg:flex-none">
                 <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-[var(--ink-subtle)]" />
                 <select
                   aria-label="Filter by state or union territory"
                   value={filters.state}
                   onChange={(e) => setFilters((f) => ({ ...f, state: e.target.value, city: 'All' }))}
-                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-8 pr-7 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-8 pr-6 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
                 >
                   <option value="All">All India</option>
                   <optgroup label="States">
@@ -265,7 +264,7 @@ export const PlotsPage: React.FC = () => {
                 <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
               </div>
 
-              <div className="relative flex flex-1 items-center border-l border-[var(--border)] pl-2 sm:w-[140px] sm:flex-none">
+              <div className="relative flex min-w-[120px] flex-1 items-center border-l border-[var(--border)] pl-2 lg:w-[138px] lg:flex-none">
                 <select
                   aria-label="Filter by max budget"
                   value={filters.maxPriceInr === null ? '' : String(filters.maxPriceInr)}
@@ -275,7 +274,7 @@ export const PlotsPage: React.FC = () => {
                       maxPriceInr: e.target.value ? Number(e.target.value) : null,
                     }))
                   }
-                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-2 pr-7 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-1 pr-6 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
                 >
                   {BUDGET_PRESETS.map((b) => (
                     <option key={b.label} value={b.value ?? ''}>
@@ -285,79 +284,252 @@ export const PlotsPage: React.FC = () => {
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
               </div>
+
+              <button
+                id="toggle-more-filters"
+                type="button"
+                onClick={() => setShowMoreFilters((v) => !v)}
+                className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold transition-colors ${
+                  showMoreFilters || activeChips.length > 0
+                    ? 'bg-[var(--primary)] text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]'
+                    : 'bg-[var(--surface-alt)] text-[var(--ink)] hover:bg-[var(--border)]'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filters</span>
+                {activeChips.length > 0 && (
+                  <span className="ml-0.5 rounded-full bg-white/25 px-1.5 text-[11px] font-bold">
+                    {activeChips.length}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
 
-          {/* Clean category pills */}
-          <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto pb-1">
-            {CATEGORIES.map((cat) => {
-              const active = filters.category === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setFilters((f) => ({ ...f, category: cat.id }))}
-                  className={`shrink-0 cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors ${
-                    active
-                      ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
-                      : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
+          {/* Clean single-row category pills + unit & sort */}
+          <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+              {CATEGORIES.map((cat) => {
+                const active = filters.category === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setFilters((f) => ({ ...f, category: cat.id }))}
+                    className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+                      active
+                        ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <select
+                aria-label="Unit selector"
+                value={displayUnit}
+                onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
+                className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--ink)]"
+              >
+                {ALL_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {UNIT_LABELS[u]}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                id="sort-select"
+                aria-label="Sort plots"
+                value={filters.sort}
+                onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value as SortOption }))}
+                className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--ink)]"
+              >
+                <option value="fresh">Newest</option>
+                <option value="price_asc">Price: Low–High</option>
+                <option value="price_desc">Price: High–Low</option>
+                <option value="rate_asc">Lowest rate</option>
+                <option value="rate_desc">Highest rate</option>
+                <option value="area_desc">Largest area</option>
+              </select>
+            </div>
           </div>
+
+          {/* Structured collapsible 3-column filter panel */}
+          {showMoreFilters && (
+            <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                {/* Column 1: Location & Size */}
+                <div className="space-y-3">
+                  <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--ink-subtle)]">
+                    Location &amp; Size
+                  </h2>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--ink-muted)]">City / Town</label>
+                    <select
+                      value={filters.city}
+                      onChange={(e) => setFilters((f) => ({ ...f, city: e.target.value }))}
+                      className="mt-1 h-9 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--ink)]"
+                    >
+                      <option value="All">All cities</option>
+                      {availableCities.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--ink-muted)]">Plot Area</label>
+                    <select
+                      value={selectedAreaIndex === -1 ? '0' : String(selectedAreaIndex)}
+                      onChange={(e) => {
+                        const preset = AREA_PRESETS[Number(e.target.value)] ?? AREA_PRESETS[0];
+                        setFilters((f) => ({ ...f, minAreaSqFt: preset.min, maxAreaSqFt: preset.max }));
+                      }}
+                      className="mt-1 h-9 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--ink)]"
+                    >
+                      {AREA_PRESETS.map((p, idx) => (
+                        <option key={p.label} value={idx}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--ink-muted)]">Posted Within</label>
+                    <select
+                      value={filters.maxAgeDays === null ? '' : String(filters.maxAgeDays)}
+                      onChange={(e) =>
+                        setFilters((f) => ({
+                          ...f,
+                          maxAgeDays: e.target.value ? Number(e.target.value) : null,
+                        }))
+                      }
+                      className="mt-1 h-9 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--ink)]"
+                    >
+                      {POSTED_OPTIONS.map((opt) => (
+                        <option key={opt.label} value={opt.value ?? ''}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Column 2: Plot Specs */}
+                <div className="space-y-3">
+                  <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--ink-subtle)]">
+                    Plot Specs
+                  </h2>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--ink-muted)]">Posted By</label>
+                    <select
+                      value={filters.sellerRole}
+                      onChange={(e) =>
+                        setFilters((f) => ({ ...f, sellerRole: e.target.value as 'All' | SellerRole }))
+                      }
+                      className="mt-1 h-9 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--ink)]"
+                    >
+                      <option value="All">Everyone</option>
+                      <option value="Direct Owner">Direct Owner only</option>
+                      <option value="Developer / Layout">Developer / Layout</option>
+                      <option value="Broker / Agent">Broker / Agent</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--ink-muted)]">Facing</label>
+                    <select
+                      value={filters.facing}
+                      onChange={(e) =>
+                        setFilters((f) => ({ ...f, facing: e.target.value as 'All' | FacingDirection }))
+                      }
+                      className="mt-1 h-9 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--ink)]"
+                    >
+                      {FACING_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt === 'All' ? 'Any direction' : opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--ink-muted)]">Min. Road Width</label>
+                    <select
+                      value={filters.minRoadFt === null ? '' : String(filters.minRoadFt)}
+                      onChange={(e) =>
+                        setFilters((f) => ({
+                          ...f,
+                          minRoadFt: e.target.value ? Number(e.target.value) : null,
+                        }))
+                      }
+                      className="mt-1 h-9 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--ink)]"
+                    >
+                      <option value="">Any width</option>
+                      <option value="20">20 ft &amp; wider</option>
+                      <option value="30">30 ft &amp; wider</option>
+                      <option value="40">40 ft &amp; wider</option>
+                      <option value="60">60 ft &amp; wider</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Column 3: Checks & Amenities */}
+                <div className="space-y-3">
+                  <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--ink-subtle)]">
+                    Amenities &amp; Checks
+                  </h2>
+                  <div className="grid grid-cols-1 gap-2.5 pt-1 text-[13px] font-medium text-[var(--ink)]">
+                    {[
+                      { label: 'Corner plot', val: filters.cornerOnly, set: (v: boolean) => setFilters((f) => ({ ...f, cornerOnly: v })) },
+                      { label: 'Boundary wall', val: filters.boundaryOnly, set: (v: boolean) => setFilters((f) => ({ ...f, boundaryOnly: v })) },
+                      { label: 'Gated layout', val: filters.gatedOnly, set: (v: boolean) => setFilters((f) => ({ ...f, gatedOnly: v })) },
+                      { label: 'Water & power ready', val: filters.utilitiesReady, set: (v: boolean) => setFilters((f) => ({ ...f, utilitiesReady: v })) },
+                      { label: 'Negotiable price', val: filters.negotiableOnly, set: (v: boolean) => setFilters((f) => ({ ...f, negotiableOnly: v })) },
+                      { label: 'Title deed declared', val: filters.clearTitleDeclared, set: (v: boolean) => setFilters((f) => ({ ...f, clearTitleDeclared: v })) },
+                    ].map((cb) => (
+                      <label key={cb.label} className="inline-flex cursor-pointer items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={cb.val}
+                          onChange={(e) => cb.set(e.target.checked)}
+                          className="h-4 w-4 rounded accent-[var(--primary)]"
+                        />
+                        <span>{cb.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--primary)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset all</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreFilters(false)}
+                  className="h-9 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-xs font-semibold text-[var(--bg)] hover:opacity-85"
+                >
+                  Show {visibleListings.length} plots
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Main Listings Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="flex flex-wrap items-center gap-2 pb-4">
-          <select
-            aria-label="Unit selector"
-            value={displayUnit}
-            onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
-            className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-          >
-            {ALL_UNITS.map((u) => (
-              <option key={u} value={u}>
-                {UNIT_LABELS[u]}
-              </option>
-            ))}
-          </select>
-
-          <button
-            id="toggle-more-filters"
-            type="button"
-            onClick={() => setShowMoreFilters((v) => !v)}
-            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
-              showMoreFilters || activeChips.length > 0
-                ? 'border-[var(--ink)] bg-[var(--surface-alt)] text-[var(--ink)]'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)]'
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Filters</span>
-          </button>
-
-          <select
-            id="sort-select"
-            aria-label="Sort plots"
-            value={filters.sort}
-            onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value as SortOption }))}
-            className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-          >
-            <option value="fresh">Sort: Freshest</option>
-            <option value="price_asc">Price: Low–High</option>
-            <option value="price_desc">Price: High–Low</option>
-            <option value="rate_asc">Lowest rate</option>
-            <option value="rate_desc">Highest rate</option>
-            <option value="area_desc">Largest area</option>
-          </select>
-        </div>
-
-        {/* Removable active filter chips (99acres / Airbnb style) */}
+      <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         {activeChips.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center gap-2">
             {activeChips.map((chip) => (
@@ -365,173 +537,24 @@ export const PlotsPage: React.FC = () => {
                 key={chip.key}
                 type="button"
                 onClick={chip.clear}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
               >
                 <span>{chip.label}</span>
-                <X className="h-3 w-3 text-[var(--ink-subtle)]" />
+                <X className="h-3 w-3 opacity-70" />
               </button>
             ))}
             <button
               type="button"
               onClick={resetFilters}
-              className="cursor-pointer px-2 text-xs font-semibold text-[var(--primary)] hover:underline"
+              className="ml-1 cursor-pointer text-xs font-semibold text-[var(--primary)] hover:underline"
             >
               Clear all
             </button>
           </div>
         )}
 
-        {/* Expandable 99acres-class Plot Filters */}
-        {showMoreFilters && (
-          <div className="animate-page-in mb-6 rounded-2xl border border-[var(--border)] bg-[var(--band)] p-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)]">City</label>
-                <select
-                  value={filters.city}
-                  onChange={(e) => setFilters((f) => ({ ...f, city: e.target.value }))}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-                >
-                  <option value="All">All cities</option>
-                  {availableCities.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)]">Listed By</label>
-                <select
-                  value={filters.sellerRole}
-                  onChange={(e) =>
-                    setFilters((f) => ({ ...f, sellerRole: e.target.value as 'All' | SellerRole }))
-                  }
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-                >
-                  <option value="All">Anyone</option>
-                  <option value="Direct Owner">Direct Owner only</option>
-                  <option value="Layout Seller">Layout Seller</option>
-                  <option value="Authorized Rep">Authorized Rep</option>
-                  <option value="Agent / Broker">Agent / Broker</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)]">Plot Area</label>
-                <select
-                  value={selectedAreaIndex >= 0 ? String(selectedAreaIndex) : '0'}
-                  onChange={(e) => {
-                    const preset = AREA_PRESETS[Number(e.target.value)] ?? AREA_PRESETS[0];
-                    setFilters((f) => ({ ...f, minAreaSqFt: preset.min, maxAreaSqFt: preset.max }));
-                  }}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-                >
-                  {AREA_PRESETS.map((p, idx) => (
-                    <option key={p.label} value={idx}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)]">Posted Within</label>
-                <select
-                  value={filters.maxAgeDays === null ? '' : String(filters.maxAgeDays)}
-                  onChange={(e) =>
-                    setFilters((f) => ({
-                      ...f,
-                      maxAgeDays: e.target.value ? Number(e.target.value) : null,
-                    }))
-                  }
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-                >
-                  {POSTED_OPTIONS.map((opt) => (
-                    <option key={opt.label} value={opt.value ?? ''}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)]">Facing</label>
-                <select
-                  value={filters.facing}
-                  onChange={(e) =>
-                    setFilters((f) => ({ ...f, facing: e.target.value as 'All' | FacingDirection }))
-                  }
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-                >
-                  {FACING_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt === 'All' ? 'Any direction' : opt}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)]">Min. Road Width</label>
-                <select
-                  value={filters.minRoadFt === null ? '' : String(filters.minRoadFt)}
-                  onChange={(e) =>
-                    setFilters((f) => ({
-                      ...f,
-                      minRoadFt: e.target.value ? Number(e.target.value) : null,
-                    }))
-                  }
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-                >
-                  <option value="">Any width</option>
-                  <option value="20">20 ft &amp; wider</option>
-                  <option value="30">30 ft &amp; wider</option>
-                  <option value="40">40 ft &amp; wider</option>
-                  <option value="60">60 ft &amp; wider</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-medium text-[var(--ink)]">
-                {[
-                  { label: 'Corner plot', val: filters.cornerOnly, set: (v: boolean) => setFilters((f) => ({ ...f, cornerOnly: v })) },
-                  { label: 'Boundary wall', val: filters.boundaryOnly, set: (v: boolean) => setFilters((f) => ({ ...f, boundaryOnly: v })) },
-                  { label: 'Gated layout', val: filters.gatedOnly, set: (v: boolean) => setFilters((f) => ({ ...f, gatedOnly: v })) },
-                  { label: 'Water & power ready', val: filters.utilitiesReady, set: (v: boolean) => setFilters((f) => ({ ...f, utilitiesReady: v })) },
-                  { label: 'Negotiable only', val: filters.negotiableOnly, set: (v: boolean) => setFilters((f) => ({ ...f, negotiableOnly: v })) },
-                  { label: 'Title deed declared', val: filters.clearTitleDeclared, set: (v: boolean) => setFilters((f) => ({ ...f, clearTitleDeclared: v })) },
-                  { label: 'Confirmed recently', val: filters.excludeStale, set: (v: boolean) => setFilters((f) => ({ ...f, excludeStale: v })) },
-                ].map((cb) => (
-                  <label key={cb.label} className="inline-flex cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={cb.val}
-                      onChange={(e) => cb.set(e.target.checked)}
-                      className="h-4 w-4 accent-[var(--primary)]"
-                    />
-                    <span>{cb.label}</span>
-                  </label>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset all</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Spacious uncluttered card grid */}
         {visibleListings.length === 0 ? (
-          <div className="rounded-2xl bg-[var(--band)] px-6 py-16 text-center">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
             <h2 className="text-lg font-semibold text-[var(--ink)]">No matching plots</h2>
             <p className="mt-1.5 text-sm text-[var(--ink-subtle)]">
               Try another state, widen your budget, or clear filters.
@@ -539,7 +562,7 @@ export const PlotsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-5 cursor-pointer rounded-full bg-[var(--ink)] px-5 py-2 text-xs font-medium text-[var(--bg)]"
+              className="mt-5 h-9 cursor-pointer rounded-full bg-[var(--primary)] px-5 text-xs font-semibold text-[var(--primary-ink)]"
             >
               Show all plots
             </button>
@@ -547,7 +570,7 @@ export const PlotsPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visibleListings.map((plot) => (
-              <PlotCard key={plot.id} plot={plot} allPlots={listings} />
+              <PlotCard key={plot.id} plot={plot} />
             ))}
           </div>
         )}
