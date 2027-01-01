@@ -505,7 +505,7 @@ export const ReportModal: React.FC = () => {
               <button
                 id="report-submit-btn"
                 type="submit"
-                className="cursor-pointer rounded-full bg-[var(--danger-ink)] px-5 py-2 text-xs font-semibold text-white hover:opacity-90"
+                className="cursor-pointer rounded-full bg-[var(--primary)] px-5 py-2 text-xs font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
               >
                 Submit report
               </button>

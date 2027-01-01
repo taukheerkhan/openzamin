@@ -441,7 +441,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         users: [...prev.users, newUser],
         currentUserId: newUser.id,
       }));
-      showToast(`Welcome, ${cleanName}! Workspace ready.`, 'success');
+      showToast('Account created. You are signed in.', 'success');
       return { ok: true };
     },
     [state.users, showToast],
@@ -449,12 +449,12 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const loginDemoBuyer = useCallback(() => {
     setState((prev) => ({ ...prev, currentUserId: DEMO_BUYER_ID }));
-    showToast('Signed into Demo Buyer workspace (Aarav Menon)', 'success');
+    showToast('Signed into Demo Buyer account', 'success');
   }, [showToast]);
 
   const loginDemoSeller = useCallback(() => {
     setState((prev) => ({ ...prev, currentUserId: DEMO_SELLER_ID }));
-    showToast('Signed into Demo Seller workspace (Raghavendra K.)', 'success');
+    showToast('Signed into Demo Seller account', 'success');
   }, [showToast]);
 
   const logout = useCallback(() => {

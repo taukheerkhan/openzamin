@@ -82,8 +82,8 @@ export const Header: React.FC = () => {
                   onClick={() => navigate(currentUser.role === 'seller' ? 'seller' : 'buyer')}
                   className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
                 >
-                  <User className="h-3.5 w-3.5 text-[var(--primary)]" />
-                  <span className="max-w-[90px] truncate">{currentUser.name.split(' ')[0]}</span>
+                  <User className="h-3.5 w-3.5 text-[var(--ink)]" />
+                  <span>Account</span>
                 </button>
                 <button
                   id="nav-logout-btn"

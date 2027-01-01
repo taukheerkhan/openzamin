@@ -20,15 +20,30 @@ import {
 import { DEMO_SELLER_ID } from '../data/seedPlots';
 import { useOpenZamin } from '../context/OpenZaminContext';
 import type { FacingDirection, Inquiry, InquirySellerStatus, PlotListing } from '../types';
-import { formatArea, formatInrCompact, formatRate, getFreshness } from '../utils/land';
+import { formatArea, formatInrCompact, formatRate } from '../utils/land';
 import { downloadCsv } from '../utils/security';
 
-const STATUS_META: Record<InquirySellerStatus, { label: string; bg: string; text: string }> = {
-  Pending: { label: 'New', bg: 'bg-amber-500/12', text: 'text-[var(--warn-ink)]' },
-  Approved: { label: 'Approved', bg: 'bg-blue-500/12', text: 'text-[var(--info-ink)]' },
-  'Number Shared': { label: 'Number shared', bg: 'bg-[var(--primary-soft)]', text: 'text-[var(--primary)]' },
-  Contacted: { label: 'Contacted', bg: 'bg-[var(--primary-soft)]', text: 'text-[var(--primary)]' },
-  Declined: { label: 'Declined', bg: 'bg-rose-500/12', text: 'text-[var(--danger-ink)]' },
+const STATUS_STYLE: Record<InquirySellerStatus, { label: string; className: string }> = {
+  Pending: {
+    label: 'New',
+    className: 'bg-[var(--ink)] text-[var(--bg)]',
+  },
+  Approved: {
+    label: 'Approved',
+    className: 'border border-[var(--ink)] text-[var(--ink)]',
+  },
+  'Number Shared': {
+    label: 'Number shared',
+    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink)]',
+  },
+  Contacted: {
+    label: 'Contacted',
+    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink)]',
+  },
+  Declined: {
+    label: 'Declined',
+    className: 'bg-[var(--surface-alt)] text-[var(--ink-subtle)]',
+  },
 };
 
 type LeadFilter = 'all' | 'pending' | 'number';
@@ -67,7 +82,7 @@ const EditListingModal: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -154,7 +169,7 @@ const EditListingModal: React.FC<{
               type="checkbox"
               checked={negotiable}
               onChange={(e) => setNegotiable(e.target.checked)}
-              className="h-4 w-4 accent-[var(--primary)]"
+              className="h-4 w-4 accent-[var(--ink)]"
             />
             <span>Price negotiable</span>
           </label>
@@ -212,7 +227,6 @@ export const SellerDashboardPage: React.FC = () => {
 
   const [editingPlot, setEditingPlot] = useState<PlotListing | null>(null);
   const [showBlocked, setShowBlocked] = useState(false);
-  // Start collapsed so listing cards are super clean and scannable
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [revealedContactIds, setRevealedContactIds] = useState<Record<string, boolean>>({});
@@ -260,12 +274,11 @@ export const SellerDashboardPage: React.FC = () => {
     [listings, currentUser],
   );
 
-  // Strict login gate — listings are NEVER shown before login
   if (!currentUser) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
-          <Lock className="h-6 w-6" />
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink)]">
+          <Lock className="h-5 w-5" />
         </span>
         <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
           Sign in to view your listings
@@ -277,14 +290,14 @@ export const SellerDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('login')}
-            className="h-10 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+            className="h-9 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
           >
             Login
           </button>
           <button
             type="button"
             onClick={() => navigate('plots')}
-            className="h-10 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+            className="h-9 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
           >
             Explore plots
           </button>
@@ -335,79 +348,80 @@ export const SellerDashboardPage: React.FC = () => {
     setExpandedIds((prev) => ({ ...prev, [plotId]: !prev[plotId] }));
 
   return (
-    <main className="w-full pb-12">
-      {/* Calm spacious top band */}
-      <section className="w-full border-b border-[var(--border)] bg-[var(--band)] py-8 sm:py-10">
+    <main className="w-full pb-16">
+      {/* Minimal monochrome header */}
+      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] py-8 sm:py-10">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+              <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[34px]">
                 My Listings
               </h1>
               <p className="mt-1 text-[14px] text-[var(--ink-subtle)]">
-                Tap any listing below to read its buyer enquiries.
+                Select any listing to view its buyer enquiries.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => navigate('post')}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--primary)] px-5 text-[13px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--primary)] px-5 text-[13px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
             >
               <Plus className="h-4 w-4" />
               <span>Post Plot</span>
             </button>
           </div>
 
-          {/* 3 clean, breathable summary figures */}
-          <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[var(--border)] pt-6">
-            <div>
-              <p className="text-[12px] font-medium text-[var(--ink-subtle)]">Active</p>
-              <p className="tabular mt-0.5 text-[28px] font-bold tracking-tight text-[var(--ink)]">
-                {metrics.activeCount}
-              </p>
+          {/* Clean open hairline stats */}
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-6 border-t border-[var(--border)] pt-6">
+            <div className="flex flex-wrap items-baseline gap-8 sm:gap-12">
+              <div>
+                <p className="text-[12px] text-[var(--ink-subtle)]">Active</p>
+                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--ink)]">
+                  {metrics.activeCount}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] text-[var(--ink-subtle)]">Enquiries</p>
+                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--ink)]">
+                  {metrics.interestedCount}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] text-[var(--ink-subtle)]">Phone requests</p>
+                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--ink)]">
+                  {metrics.numberReqCount}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-[12px] font-medium text-[var(--ink-subtle)]">Enquiries</p>
-              <p className="tabular mt-0.5 text-[28px] font-bold tracking-tight text-[var(--ink)]">
-                {metrics.interestedCount}
-              </p>
-            </div>
-            <div>
-              <p className="text-[12px] font-medium text-[var(--ink-subtle)]">Phone requests</p>
-              <p className="tabular mt-0.5 text-[28px] font-bold tracking-tight text-[var(--primary)]">
-                {metrics.numberReqCount}
-              </p>
-            </div>
-          </div>
 
-          {/* Quiet utility links */}
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-[12.5px] font-medium text-[var(--ink-subtle)]">
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={allSellerInquiries.length === 0}
-              className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--ink)] disabled:opacity-40"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Export CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowBlocked((v) => !v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--ink)]"
-            >
-              <Ban className="h-3.5 w-3.5" />
-              <span>Blocked ({blockedBuyers.length})</span>
-            </button>
+            <div className="flex items-center gap-4 text-[12.5px] font-medium text-[var(--ink-subtle)]">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={allSellerInquiries.length === 0}
+                className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--ink)] disabled:opacity-40"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Export CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBlocked((v) => !v)}
+                className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--ink)]"
+              >
+                <Ban className="h-3.5 w-3.5" />
+                <span>Blocked ({blockedBuyers.length})</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Blocked buyers drawer */}
         {showBlocked && (
-          <section className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <section className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--band)] p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[var(--ink)]">Blocked buyers</h2>
               <button
@@ -420,20 +434,20 @@ export const SellerDashboardPage: React.FC = () => {
             </div>
             {blockedBuyers.length === 0 ? (
               <p className="mt-2 text-[13px] text-[var(--ink-subtle)]">
-                No blocked buyers yet. Use “Block” on any spam enquiry to hide it.
+                No blocked buyers yet. Use “Block” on any enquiry to hide it.
               </p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-2">
                 {blockedBuyers.map((key) => (
                   <span
                     key={key}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--band)] px-3 py-1 text-xs text-[var(--ink)]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--ink)]"
                   >
                     <span>{key}</span>
                     <button
                       type="button"
                       onClick={() => unblockBuyer(key)}
-                      className="cursor-pointer font-semibold text-[var(--primary)] hover:underline"
+                      className="cursor-pointer font-semibold text-[var(--ink)] underline"
                     >
                       Unblock
                     </button>
@@ -446,8 +460,8 @@ export const SellerDashboardPage: React.FC = () => {
 
         {/* Hidden by reports */}
         {hiddenPlots.length > 0 && (
-          <section className="mb-6 rounded-2xl border border-[var(--danger-ink)]/25 bg-[var(--danger-bg)] p-4">
-            <h2 className="text-sm font-semibold text-[var(--danger-ink)]">
+          <section className="mb-6 rounded-2xl border border-[var(--border-strong)] bg-[var(--band)] p-4">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
               Auto-hidden listings ({hiddenPlots.length})
             </h2>
             <div className="mt-2 space-y-2">
@@ -457,7 +471,7 @@ export const SellerDashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => restoreHiddenListing(p.id)}
-                    className="cursor-pointer rounded-full bg-[var(--ink)] px-3 py-1 text-[11px] font-medium text-[var(--bg)]"
+                    className="cursor-pointer rounded-full bg-[var(--primary)] px-3 py-1 text-[11px] font-medium text-[var(--primary-ink)]"
                   >
                     Restore
                   </button>
@@ -473,12 +487,12 @@ export const SellerDashboardPage: React.FC = () => {
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
               <p className="text-lg font-semibold text-[var(--ink)]">No listings yet</p>
               <p className="mt-1.5 text-[14px] text-[var(--ink-subtle)]">
-                Post your first plot free to receive buyer offers and visits.
+                Post your first plot free to receive buyer enquiries.
               </p>
               <button
                 type="button"
                 onClick={() => navigate('post')}
-                className="mt-6 h-10 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13px] font-semibold text-[var(--primary-ink)]"
+                className="mt-6 h-9 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13px] font-semibold text-[var(--primary-ink)]"
               >
                 Post a Plot Free
               </button>
@@ -494,16 +508,15 @@ export const SellerDashboardPage: React.FC = () => {
               });
               const numReqCount = allLeads.filter((l) => l.requestedNumber).length;
               const pendingCount = allLeads.filter((l) => l.sellerStatus === 'Pending').length;
-              const freshness = getFreshness(plot.lastConfirmedAt);
               const isOpen = !!expandedIds[plot.id];
               const menuOpen = openMenuId === plot.id;
 
               return (
                 <article
                   key={plot.id}
-                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-shadow hover:shadow-[0_6px_24px_-16px_rgba(26,25,23,0.16)]"
+                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
                 >
-                  {/* Clean summary row */}
+                  {/* Simple scannable listing header */}
                   <div className="p-5 sm:p-6">
                     <div className="flex gap-4 sm:gap-5">
                       <button
@@ -512,7 +525,7 @@ export const SellerDashboardPage: React.FC = () => {
                         className="h-20 w-24 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-[var(--surface-alt)] sm:h-24 sm:w-32"
                       >
                         {thumbErrors[plot.id] ? (
-                          <div className="flex h-full w-full items-center justify-center text-[var(--primary)]">
+                          <div className="flex h-full w-full items-center justify-center text-[var(--ink-subtle)]">
                             <MapPin className="h-5 w-5" />
                           </div>
                         ) : (
@@ -526,65 +539,52 @@ export const SellerDashboardPage: React.FC = () => {
                       </button>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                              plot.status === 'Sold'
-                                ? 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
-                                : plot.inquiriesPaused
-                                  ? 'bg-amber-500/12 text-[var(--warn-ink)]'
-                                  : 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                            }`}
-                          >
+                        <div className="flex items-center gap-2 text-[11.5px]">
+                          <span className="font-semibold uppercase tracking-[0.04em] text-[var(--ink)]">
                             {plot.status === 'Sold'
                               ? 'Sold'
                               : plot.inquiriesPaused
                                 ? 'Paused'
                                 : 'Active'}
                           </span>
-                          <span className="text-[12px] text-[var(--ink-subtle)]">{freshness.label}</span>
+                          <span className="text-[var(--ink-subtle)]">·</span>
+                          <span className="truncate text-[var(--ink-subtle)]">{plot.city}</span>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => navigate('plot', plot.id)}
-                          className="mt-1.5 line-clamp-2 cursor-pointer text-left text-[16px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--primary)] sm:text-[17px]"
+                          className="mt-1 line-clamp-2 cursor-pointer text-left text-[16px] font-semibold leading-snug text-[var(--ink)] hover:underline sm:text-[17px]"
                         >
                           {plot.title}
                         </button>
 
-                        <p className="mt-1 truncate text-[13.5px] text-[var(--ink-subtle)]">
-                          {plot.locality}, {plot.city}
-                        </p>
-
-                        <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <span className="tabular text-[19px] font-bold text-[var(--ink)]">
+                        <p className="tabular mt-2 flex flex-wrap items-baseline gap-x-2 text-[14px]">
+                          <span className="text-[18px] font-bold text-[var(--ink)]">
                             {formatInrCompact(plot.priceInr)}
                           </span>
-                          <span className="tabular text-[13px] text-[var(--ink-subtle)]">
+                          <span className="text-[var(--ink-subtle)]">
                             {formatArea(plot.areaSqFt, displayUnit)} · {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
                           </span>
-                        </div>
+                        </p>
                       </div>
                     </div>
 
-                    {/* Simple, uncluttered card footer */}
+                    {/* Clean action bar */}
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
                       <button
                         type="button"
                         onClick={() => toggleExpand(plot.id)}
                         className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors ${
                           isOpen
-                            ? 'bg-[var(--ink)] text-[var(--bg)]'
-                            : 'bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-ink)]'
+                            ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                            : 'border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
                         }`}
                       >
-                        <span>
-                          {isOpen ? 'Hide' : 'View'} enquiries ({allLeads.length})
-                        </span>
+                        <span>Enquiries ({allLeads.length})</span>
                         {!isOpen && numReqCount > 0 && (
-                          <span className="rounded-full bg-[var(--surface)]/85 px-1.5 py-0.5 text-[11px] font-semibold text-[var(--primary)]">
-                            {numReqCount} phone
+                          <span className="text-[11.5px] font-normal opacity-75">
+                            · {numReqCount} phone req.
                           </span>
                         )}
                         {isOpen ? (
@@ -621,7 +621,7 @@ export const SellerDashboardPage: React.FC = () => {
                         </button>
 
                         {menuOpen && (
-                          <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg">
+                          <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-lg">
                             <button
                               type="button"
                               onClick={() => {
@@ -654,9 +654,9 @@ export const SellerDashboardPage: React.FC = () => {
                                 deleteListing(plot.id);
                                 setOpenMenuId(null);
                               }}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--danger-ink)] hover:bg-[var(--danger-bg)]"
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
                               <span>Delete listing</span>
                             </button>
                           </div>
@@ -665,11 +665,11 @@ export const SellerDashboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* EXPANDED ENQUIRY LIST — separate calm cards, effortless to read */}
+                  {/* ULTRA-READABLE MONOCHROME ENQUIRY LEDGER */}
                   {isOpen && (
-                    <div className="border-t border-[var(--border)] bg-[var(--band)] p-4 sm:p-6">
+                    <div className="border-t border-[var(--border)] bg-[var(--band)]">
                       {allLeads.length > 0 && (
-                        <div className="mb-4 flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] px-5 py-3 sm:px-6">
                           {[
                             { id: 'all' as const, label: `All (${allLeads.length})` },
                             { id: 'pending' as const, label: `New (${pendingCount})` },
@@ -679,10 +679,10 @@ export const SellerDashboardPage: React.FC = () => {
                               key={f.id}
                               type="button"
                               onClick={() => setFilterByPlot((prev) => ({ ...prev, [plot.id]: f.id }))}
-                              className={`h-8 cursor-pointer rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+                              className={`h-8 cursor-pointer rounded-full px-3.5 text-[12px] font-semibold transition-colors ${
                                 activeFilter === f.id
-                                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                                  : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                                  ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                                  : 'bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                               }`}
                             >
                               {f.label}
@@ -692,104 +692,102 @@ export const SellerDashboardPage: React.FC = () => {
                       )}
 
                       {leads.length === 0 ? (
-                        <div className="rounded-xl bg-[var(--surface)] px-5 py-10 text-center text-[14px] text-[var(--ink-subtle)]">
+                        <div className="bg-[var(--surface)] px-6 py-10 text-center text-[14px] text-[var(--ink-subtle)]">
                           {allLeads.length === 0
-                            ? 'No enquiries received for this plot yet.'
+                            ? 'No enquiries received yet.'
                             : 'No enquiries match this filter.'}
                         </div>
                       ) : (
-                        <div className="space-y-3.5">
+                        <ul className="divide-y divide-[var(--border)] bg-[var(--surface)]">
                           {leads.map((lead) => {
-                            const status = STATUS_META[lead.sellerStatus];
+                            const status = STATUS_STYLE[lead.sellerStatus];
                             const diff = lead.offerAmountInr ? lead.offerAmountInr - plot.priceInr : null;
                             const buyerKey = (lead.buyerEmail || lead.buyerName).toLowerCase();
                             const showContact = !!revealedContactIds[lead.id];
 
                             return (
-                              <div
-                                key={lead.id}
-                                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
-                              >
-                                {/* Row 1: Buyer name + Offer amount */}
-                                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                                  <div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <h3 className="text-[16.5px] font-bold text-[var(--ink)]">
-                                        {lead.buyerName}
-                                      </h3>
-                                      <span
-                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${status.bg} ${status.text}`}
-                                      >
-                                        {status.label}
-                                      </span>
-                                    </div>
-                                    <p className="mt-0.5 text-[13px] text-[var(--ink-subtle)]">
-                                      {lead.buyerCity || 'India'} ·{' '}
-                                      {new Date(lead.createdAt).toLocaleDateString('en-IN', {
-                                        day: 'numeric',
-                                        month: 'short',
-                                      })}
-                                    </p>
+                              <li key={lead.id} className="px-5 py-5 sm:px-6 sm:py-6">
+                                {/* Row 1: Buyer name + status | Offer amount */}
+                                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <h3 className="text-[16px] font-bold text-[var(--ink)]">
+                                      {lead.buyerName}
+                                    </h3>
+                                    <span
+                                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${status.className}`}
+                                    >
+                                      {status.label}
+                                    </span>
                                   </div>
 
                                   {lead.offerAmountInr ? (
                                     <div className="sm:text-right">
-                                      <p className="tabular text-[20px] font-bold text-[var(--ink)]">
+                                      <span className="tabular text-[20px] font-bold text-[var(--ink)]">
                                         {formatInrCompact(lead.offerAmountInr)}
-                                      </p>
-                                      <p className="text-[12px] font-medium text-[var(--ink-subtle)]">
+                                      </span>
+                                      <span className="ml-2 text-[12px] text-[var(--ink-subtle)]">
                                         {diff === 0
-                                          ? 'At ask price'
+                                          ? 'At ask'
                                           : diff !== null && diff > 0
-                                            ? `+${formatInrCompact(diff)} above ask`
-                                            : `−${formatInrCompact(Math.abs(diff ?? 0))} below ask`}
-                                      </p>
+                                            ? `+${formatInrCompact(diff)}`
+                                            : `−${formatInrCompact(Math.abs(diff ?? 0))}`}
+                                      </span>
                                     </div>
                                   ) : (
-                                    <span className="text-[13px] text-[var(--ink-subtle)]">
-                                      General enquiry
+                                    <span className="text-[12.5px] text-[var(--ink-subtle)]">
+                                      No offer amount
                                     </span>
                                   )}
                                 </div>
 
-                                {/* Row 2: Calm key facts */}
-                                <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]">
-                                  {lead.requestedNumber && (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 font-semibold text-[var(--primary)]">
-                                      <Phone className="h-3.5 w-3.5" />
-                                      <span>Requested your number</span>
-                                    </span>
-                                  )}
-                                  <span className="rounded-full bg-[var(--band)] px-3 py-1 text-[var(--ink-muted)]">
-                                    Visit: {lead.preferredSlot}
+                                {/* Row 2: One plain readable summary line */}
+                                <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--ink-subtle)]">
+                                  <span>{lead.buyerCity || 'India'}</span>
+                                  <span>·</span>
+                                  <span>
+                                    {new Date(lead.createdAt).toLocaleDateString('en-IN', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                    })}
                                   </span>
-                                </div>
+                                  <span>·</span>
+                                  <span>Visit: {lead.preferredSlot}</span>
+                                  {lead.requestedNumber && (
+                                    <>
+                                      <span>·</span>
+                                      <span className="inline-flex items-center gap-1 font-semibold text-[var(--ink)]">
+                                        <Phone className="h-3 w-3" />
+                                        Phone requested
+                                      </span>
+                                    </>
+                                  )}
+                                </p>
 
-                                {/* Row 3: Comfortable message */}
-                                <p className="mt-3.5 text-[14.5px] leading-[1.6] text-[var(--ink)]">
+                                {/* Row 3: Quoted message with calm left border */}
+                                <p className="mt-3 max-w-2xl border-l-2 border-[var(--border-strong)] pl-3.5 text-[14.5px] leading-[1.6] text-[var(--ink)]">
                                   {lead.message}
                                 </p>
 
-                                {/* Optional contact reveal keeps default view clean */}
+                                {/* Optional contact details drawer */}
                                 {showContact && (lead.buyerEmail || lead.buyerPhoneMasked) && (
-                                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl bg-[var(--band)] px-3.5 py-2.5 text-[13px] text-[var(--ink-muted)]">
+                                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-lg bg-[var(--band)] px-3.5 py-2 text-[13px] text-[var(--ink-muted)]">
                                     {lead.buyerEmail && <span>{lead.buyerEmail}</span>}
                                     {lead.buyerPhoneMasked && (
-                                      <span className="tabular font-medium text-[var(--ink)]">
+                                      <span className="tabular font-semibold text-[var(--ink)]">
                                         {lead.buyerPhoneMasked}
                                       </span>
                                     )}
                                   </div>
                                 )}
 
-                                {/* Row 4: Clean actions */}
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                                {/* Row 4: Simple monochrome actions */}
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                                   <div className="flex flex-wrap items-center gap-2">
                                     {lead.requestedNumber && lead.sellerStatus !== 'Number Shared' ? (
                                       <button
                                         type="button"
                                         onClick={() => respondToInquiry(lead.id, 'Number Shared')}
-                                        className="h-9 cursor-pointer rounded-full bg-[var(--primary)] px-4 text-[13px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                                        className="h-8 cursor-pointer rounded-full bg-[var(--primary)] px-4 text-[12.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
                                       >
                                         Share number
                                       </button>
@@ -797,7 +795,7 @@ export const SellerDashboardPage: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => respondToInquiry(lead.id, 'Approved')}
-                                        className="h-9 cursor-pointer rounded-full bg-[var(--ink)] px-4 text-[13px] font-semibold text-[var(--bg)] hover:opacity-85"
+                                        className="h-8 cursor-pointer rounded-full bg-[var(--primary)] px-4 text-[12.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
                                       >
                                         Approve
                                       </button>
@@ -807,7 +805,7 @@ export const SellerDashboardPage: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => respondToInquiry(lead.id, 'Declined')}
-                                        className="h-9 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                                        className="h-8 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
                                       >
                                         Decline
                                       </button>
@@ -841,16 +839,16 @@ export const SellerDashboardPage: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => blockBuyer(buyerKey)}
-                                      className="cursor-pointer hover:text-[var(--danger-ink)]"
+                                      className="cursor-pointer hover:text-[var(--ink)]"
                                     >
                                       Block
                                     </button>
                                   </div>
                                 </div>
-                              </div>
+                              </li>
                             );
                           })}
-                        </div>
+                        </ul>
                       )}
                     </div>
                   )}

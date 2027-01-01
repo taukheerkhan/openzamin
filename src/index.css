@@ -3,58 +3,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Warm architectural neutral + deep terracotta palette (zero green, zero blue) */
+  /* Strict 3-color system: White, Black, and Neutral Gray for typography & borders */
   --bg: #ffffff;
-  --band: #f6f5f2;
+  --band: #f5f5f5;
   --surface: #ffffff;
-  --surface-alt: #f1efe9;
-  --header-bg: #fcfbf9;
-  --ink: #1a1917;
-  --ink-muted: #524e48;
-  --ink-subtle: #716c64;
-  --border: #e6e2da;
-  --border-strong: #d3cdc2;
-  --primary: #a63d24;
-  --primary-hover: #89301b;
-  --primary-soft: #f9efec;
+  --surface-alt: #f2f2f2;
+  --header-bg: #ffffff;
+  --ink: #111111;
+  --ink-muted: #4a4a4a;
+  --ink-subtle: #666666;
+  --border: #e5e5e5;
+  --border-strong: #c8c8c8;
+  --primary: #111111;
+  --primary-hover: #2b2b2b;
+  --primary-soft: #f2f2f2;
   --primary-ink: #ffffff;
-  --accent-earth: #7c3a1d;
-  --accent-earth-soft: #f8f1e7;
-  --warn-ink: #8a4b00;
-  --warn-bg: #fff4e5;
-  --danger-ink: #b91c1c;
-  --danger-bg: #fef2f2;
-  --info-ink: #3f3d3a;
-  --info-bg: #f1efe9;
+  --accent-earth: #111111;
+  --accent-earth-soft: #f2f2f2;
+  --warn-ink: #111111;
+  --warn-bg: #f2f2f2;
+  --danger-ink: #111111;
+  --danger-bg: #f2f2f2;
+  --info-ink: #4a4a4a;
+  --info-bg: #f2f2f2;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
 }
 
 .dark {
-  /* Warm obsidian + sunlit terracotta dark palette */
-  --bg: #0c0b0a;
-  --band: #161412;
-  --surface: #1d1b18;
-  --surface-alt: #26231f;
-  --header-bg: #141210;
-  --ink: #f5f3ef;
-  --ink-muted: #ccc6bc;
-  --ink-subtle: #968f84;
-  --border: #2e2a25;
-  --border-strong: #3f3932;
-  --primary: #e88462;
-  --primary-hover: #f2a083;
-  --primary-soft: #2e1d16;
-  --primary-ink: #1a0f0a;
-  --accent-earth: #e5a976;
-  --accent-earth-soft: #281e16;
-  --warn-ink: #fcd34d;
-  --warn-bg: #2a210f;
-  --danger-ink: #fca5a5;
-  --danger-bg: #2c1616;
-  --info-ink: #e7e3dc;
-  --info-bg: #26231f;
+  /* Inverted strict 3-color system: Black, White, and Neutral Gray */
+  --bg: #0c0c0c;
+  --band: #161616;
+  --surface: #1a1a1a;
+  --surface-alt: #242424;
+  --header-bg: #111111;
+  --ink: #ffffff;
+  --ink-muted: #d4d4d4;
+  --ink-subtle: #a0a0a0;
+  --border: #2c2c2c;
+  --border-strong: #444444;
+  --primary: #ffffff;
+  --primary-hover: #e5e5e5;
+  --primary-soft: #262626;
+  --primary-ink: #111111;
+  --accent-earth: #ffffff;
+  --accent-earth-soft: #262626;
+  --warn-ink: #ffffff;
+  --warn-bg: #262626;
+  --danger-ink: #ffffff;
+  --danger-bg: #262626;
+  --info-ink: #d4d4d4;
+  --info-bg: #262626;
 }
 
 html {
@@ -95,11 +95,11 @@ h1, h2, h3, .font-display {
 
 .apple-card:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 8px 28px -18px rgba(26, 25, 23, 0.14);
+  box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.14);
 }
 
 .dark .apple-card:hover {
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.7);
 }
 
 /* Compatibility aliases (solid, opaque, zero glass) */
@@ -163,7 +163,7 @@ h1, h2, h3, .font-display {
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 

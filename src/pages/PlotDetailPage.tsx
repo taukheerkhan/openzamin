@@ -140,7 +140,7 @@ export const PlotDetailPage: React.FC = () => {
             onClick={() => toggleSave(plot.id)}
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
           >
-            <Heart className={`h-3.5 w-3.5 ${saved ? 'fill-[#a63d24] text-[#a63d24]' : ''}`} />
+            <Heart className={`h-3.5 w-3.5 ${saved ? 'fill-[var(--ink)] text-[var(--ink)]' : ''}`} />
             <span>{saved ? 'Saved' : 'Save'}</span>
           </button>
         </div>
@@ -167,10 +167,10 @@ export const PlotDetailPage: React.FC = () => {
               />
             )}
             <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#1a1917] shadow-xs">
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#111111] shadow-xs">
                 {plot.category}
               </span>
-              <span className="rounded-full bg-[#a63d24] px-3 py-1 text-xs font-semibold text-white shadow-xs">
+              <span className="rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white shadow-xs">
                 {plot.sellerRole}
               </span>
               {plot.status !== 'Active' && (

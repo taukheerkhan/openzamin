@@ -79,8 +79,8 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             plot.status === 'Sold'
               ? 'bg-[#1a1917] text-white'
               : isOwner
-                ? 'bg-[#a63d24] text-white'
-                : 'bg-white text-[#1a1917] shadow-xs'
+                ? 'bg-[#111111] text-white'
+                : 'bg-white text-[#111111] shadow-xs'
           }`}
         >
           {plot.status === 'Sold' ? 'Sold' : isOwner ? 'Direct Owner' : plot.sellerRole.split(' ')[0]}
@@ -94,9 +94,9 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             toggleSave(plot.id);
           }}
           aria-label={saved ? 'Remove from saved' : 'Save plot'}
-          className="absolute top-3 right-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-[#1a1917] shadow-xs transition-transform hover:scale-105"
+          className="absolute top-3 right-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-[#111111] shadow-xs transition-transform hover:scale-105"
         >
-          <Heart className={`h-4 w-4 ${saved ? 'fill-[#a63d24] text-[#a63d24]' : ''}`} />
+          <Heart className={`h-4 w-4 ${saved ? 'fill-[#111111] text-[#111111]' : ''}`} />
         </button>
       </div>
 

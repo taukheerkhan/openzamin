@@ -62,7 +62,7 @@ export const AuthPage: React.FC = () => {
     return (
       <main className="mx-auto max-w-sm px-4 py-14">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <h1 className="text-lg font-semibold text-[var(--ink)]">{currentUser.name}</h1>
+          <h1 className="text-lg font-semibold text-[var(--ink)]">Signed in</h1>
           <p className="mt-1 text-xs text-[var(--ink-subtle)]">{currentUser.email}</p>
           <div className="mt-6 flex flex-col gap-2.5">
             <button

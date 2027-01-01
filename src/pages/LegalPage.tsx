@@ -58,7 +58,7 @@ export const LegalPage: React.FC = () => {
       </div>
 
       {/* Notice */}
-      <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-300/60 bg-[var(--warn-bg)] p-4 text-xs leading-relaxed text-[var(--warn-ink)]">
+      <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--warn-bg)] p-4 text-xs leading-relaxed text-[var(--warn-ink)]">
         <FileWarning className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           <strong>Important notice for site operators:</strong> The policies below are product-level

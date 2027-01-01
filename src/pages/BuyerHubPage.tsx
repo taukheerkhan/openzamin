@@ -165,7 +165,7 @@ export const BuyerHubPage: React.FC = () => {
             Buyer Hub
           </span>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-            {currentUser ? `${currentUser.name}’s Shortlist & Requests` : 'Buyer Shortlist & Due-Diligence Hub'}
+            {currentUser ? 'Your Shortlist & Requests' : 'Buyer Shortlist & Due-Diligence Hub'}
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Track saved plots, run your personal pre-token checklist, check seller replies, and manage search alerts.
