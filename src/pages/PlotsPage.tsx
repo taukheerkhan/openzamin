@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   Bell,
-  LayoutGrid,
-  Map as MapIcon,
+  ChevronDown,
+  MapPin,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { INDIA_STATES } from '../data/india';
 import { useOpenZamin } from '../context/OpenZaminContext';
-import { IndiaPlotMap } from '../components/IndiaPlotMap';
 import { PlotCard } from '../components/PlotCard';
 import type { AreaUnit, FacingDirection, PlotCategory, SellerRole, SortOption } from '../types';
 import { ALL_UNITS, UNIT_LABELS, getFreshness, ratePerSqFt } from '../utils/land';
@@ -50,15 +49,12 @@ export const PlotsPage: React.FC = () => {
     filters,
     setFilters,
     resetFilters,
-    viewMode,
-    setViewMode,
     displayUnit,
     setDisplayUnit,
     addSavedSearch,
   } = useOpenZamin();
 
   const [showMoreFilters, setShowMoreFilters] = useState(false);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   const visibleListings = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
@@ -139,7 +135,7 @@ export const PlotsPage: React.FC = () => {
 
   return (
     <main className="w-full">
-      {/* Top seamless band: Title, Search & Category Switcher */}
+      {/* Top seamless band with redesigned search bar */}
       <section className="w-full border-b border-[var(--border)] bg-[var(--band)] py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -148,9 +144,7 @@ export const PlotsPage: React.FC = () => {
                 {filters.category === 'All' ? 'All Plots' : `${filters.category} Plots`}
               </h1>
               <div className="mt-1 flex flex-wrap items-center gap-3 text-[13.5px] text-[var(--ink-subtle)]">
-                <span className="tabular">
-                  {visibleListings.length} {visibleListings.length === 1 ? 'listing' : 'listings'} available
-                </span>
+                <span>Browse active listings</span>
                 {activeFilterCount > 0 && (
                   <>
                     <button
@@ -194,17 +188,17 @@ export const PlotsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Search bar */}
-          <div className="mt-5 grid grid-cols-1 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] md:grid-cols-[1.5fr_1fr_1fr] md:divide-x md:divide-y-0 md:rounded-full">
-            <div className="flex items-center gap-2.5 px-4 py-2.5">
-              <Search className="h-4 w-4 shrink-0 text-[var(--ink-subtle)]" />
+          {/* Redesigned elevated search bar matching Home */}
+          <div className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_8px_28px_-14px_rgba(20,25,22,0.12)] sm:flex sm:items-center sm:gap-1 sm:rounded-full sm:p-1.5">
+            <div className="flex flex-1 items-center gap-2.5 px-3 py-2 sm:py-0 sm:pl-4">
+              <Search className="h-[18px] w-[18px] shrink-0 text-[var(--primary)]" />
               <input
                 id="plots-search-query"
                 type="text"
                 value={filters.query}
                 onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
-                placeholder="City, locality, PIN, or survey no."
-                className="w-full bg-transparent text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
+                placeholder="Search city, locality, PIN, or survey no..."
+                className="w-full bg-transparent text-[14.5px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
               />
               {filters.query && (
                 <button
@@ -218,44 +212,49 @@ export const PlotsPage: React.FC = () => {
               )}
             </div>
 
-            <div className="px-2">
-              <select
-                aria-label="Filter by state"
-                value={filters.state}
-                onChange={(e) => setFilters((f) => ({ ...f, state: e.target.value, city: 'All' }))}
-                className="h-11 w-full cursor-pointer bg-transparent px-2 text-[13.5px] font-medium text-[var(--ink)] focus:outline-none"
-              >
-                <option value="All">All India (12 states)</option>
-                {INDIA_STATES.map((s) => (
-                  <option key={s.code} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-2 sm:mt-0 sm:flex-nowrap sm:border-t-0 sm:border-l sm:pt-0 sm:pl-2">
+              <div className="relative flex flex-1 items-center sm:w-[160px] sm:flex-none">
+                <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-[var(--ink-subtle)]" />
+                <select
+                  aria-label="Filter by state"
+                  value={filters.state}
+                  onChange={(e) => setFilters((f) => ({ ...f, state: e.target.value, city: 'All' }))}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-8 pr-7 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
+                >
+                  <option value="All">All India</option>
+                  {INDIA_STATES.map((s) => (
+                    <option key={s.code} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+              </div>
 
-            <div className="px-2">
-              <select
-                aria-label="Filter by max budget"
-                value={filters.maxPriceInr === null ? '' : String(filters.maxPriceInr)}
-                onChange={(e) =>
-                  setFilters((f) => ({
-                    ...f,
-                    maxPriceInr: e.target.value ? Number(e.target.value) : null,
-                  }))
-                }
-                className="h-11 w-full cursor-pointer bg-transparent px-2 text-[13.5px] font-medium text-[var(--ink)] focus:outline-none"
-              >
-                {BUDGET_PRESETS.map((b) => (
-                  <option key={b.label} value={b.value ?? ''}>
-                    {b.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative flex flex-1 items-center border-l border-[var(--border)] pl-2 sm:w-[140px] sm:flex-none">
+                <select
+                  aria-label="Filter by max budget"
+                  value={filters.maxPriceInr === null ? '' : String(filters.maxPriceInr)}
+                  onChange={(e) =>
+                    setFilters((f) => ({
+                      ...f,
+                      maxPriceInr: e.target.value ? Number(e.target.value) : null,
+                    }))
+                  }
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-2 pr-7 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
+                >
+                  {BUDGET_PRESETS.map((b) => (
+                    <option key={b.label} value={b.value ?? ''}>
+                      {b.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+              </div>
             </div>
           </div>
 
-          {/* Clean category tabs */}
+          {/* Clean category pills */}
           <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto pb-1">
             {CATEGORIES.map((cat) => {
               const active = filters.category === cat.id;
@@ -278,81 +277,50 @@ export const PlotsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Listings Band */}
+      {/* Main Listings Grid — NO price map toggle */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Unit selector"
-              value={displayUnit}
-              onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
-              className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] xl:hidden"
-            >
-              {ALL_UNITS.map((u) => (
-                <option key={u} value={u}>
-                  {UNIT_LABELS[u]}
-                </option>
-              ))}
-            </select>
+        <div className="flex flex-wrap items-center gap-2 pb-5">
+          <select
+            aria-label="Unit selector"
+            value={displayUnit}
+            onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
+            className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] xl:hidden"
+          >
+            {ALL_UNITS.map((u) => (
+              <option key={u} value={u}>
+                {UNIT_LABELS[u]}
+              </option>
+            ))}
+          </select>
 
-            <button
-              id="toggle-more-filters"
-              type="button"
-              onClick={() => setShowMoreFilters((v) => !v)}
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
-                showMoreFilters || activeFilterCount > 0
-                  ? 'border-[var(--ink)] bg-[var(--surface-alt)] text-[var(--ink)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)]'
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}</span>
-            </button>
+          <button
+            id="toggle-more-filters"
+            type="button"
+            onClick={() => setShowMoreFilters((v) => !v)}
+            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+              showMoreFilters || activeFilterCount > 0
+                ? 'border-[var(--ink)] bg-[var(--surface-alt)] text-[var(--ink)]'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Filters</span>
+          </button>
 
-            <select
-              id="sort-select"
-              aria-label="Sort plots"
-              value={filters.sort}
-              onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value as SortOption }))}
-              className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-            >
-              <option value="fresh">Freshest</option>
-              <option value="price_asc">Price: Low–High</option>
-              <option value="price_desc">Price: High–Low</option>
-              <option value="rate_asc">Lowest rate</option>
-              <option value="rate_desc">Highest rate</option>
-              <option value="area_desc">Largest area</option>
-            </select>
-          </div>
-
-          <div className="inline-flex h-9 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] p-0.5">
-            <button
-              id="view-grid-btn"
-              type="button"
-              onClick={() => setViewMode('grid')}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-medium transition-colors ${
-                viewMode === 'grid'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                  : 'text-[var(--ink-subtle)]'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span>Grid</span>
-            </button>
-            <button
-              id="view-map-btn"
-              type="button"
-              onClick={() => setViewMode('map')}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-medium transition-colors ${
-                viewMode === 'map'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                  : 'text-[var(--ink-subtle)]'
-              }`}
-            >
-              <MapIcon className="h-3.5 w-3.5" />
-              <span>Map</span>
-            </button>
-          </div>
+          <select
+            id="sort-select"
+            aria-label="Sort plots"
+            value={filters.sort}
+            onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value as SortOption }))}
+            className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
+          >
+            <option value="fresh">Freshest</option>
+            <option value="price_asc">Price: Low–High</option>
+            <option value="price_desc">Price: High–Low</option>
+            <option value="rate_asc">Lowest rate</option>
+            <option value="rate_desc">Highest rate</option>
+            <option value="area_desc">Largest area</option>
+          </select>
         </div>
 
         {/* Expandable Filters */}
@@ -487,28 +455,6 @@ export const PlotsPage: React.FC = () => {
             >
               Show all plots
             </button>
-          </div>
-        ) : viewMode === 'map' ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_1fr]">
-            <div className="lg:sticky lg:top-20 lg:self-start">
-              <IndiaPlotMap
-                plots={visibleListings}
-                highlightedId={highlightedId}
-                onSelectHighlight={setHighlightedId}
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {visibleListings.map((plot) => (
-                <PlotCard
-                  key={plot.id}
-                  plot={plot}
-                  allPlots={listings}
-                  compact
-                  highlighted={highlightedId === plot.id}
-                  onHover={setHighlightedId}
-                />
-              ))}
-            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

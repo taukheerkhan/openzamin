@@ -13,7 +13,6 @@ import { PlotDetailPage } from './pages/PlotDetailPage';
 import { PlotsPage } from './pages/PlotsPage';
 import { PostPlotPage } from './pages/PostPlotPage';
 import { SellerDashboardPage } from './pages/SellerDashboardPage';
-import { ToolsPage } from './pages/ToolsPage';
 
 const ToastBanner: React.FC = () => {
   const { toast } = useOpenZamin();
@@ -47,7 +46,6 @@ const OpenZaminShell: React.FC = () => {
         {route === 'post' && <PostPlotPage />}
         {route === 'buyer' && <BuyerHubPage />}
         {route === 'seller' && <SellerDashboardPage />}
-        {route === 'tools' && <ToolsPage />}
         {route === 'login' && <AuthPage />}
         {route === 'legal' && <LegalPage />}
       </div>

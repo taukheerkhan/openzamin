@@ -30,11 +30,6 @@ export const Footer: React.FC = () => {
                   Post a Plot Free
                 </button>
               </li>
-              <li>
-                <button type="button" onClick={() => navigate('tools')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Converters &amp; Portals
-                </button>
-              </li>
             </ul>
           </div>
 

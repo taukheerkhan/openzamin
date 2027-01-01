@@ -11,7 +11,6 @@ import {
   Fence,
   Flag,
   Heart,
-  Landmark,
   Lock,
   MapPin,
   Printer,
@@ -29,14 +28,12 @@ import { PlotCard } from '../components/PlotCard';
 import {
   ALL_UNITS,
   UNIT_SHORT,
-  estimateStampDuty,
   evaluatePriceOutlier,
   formatArea,
   formatInrCompact,
   formatRate,
   getFreshness,
 } from '../utils/land';
-import { sanitizeExternalUrl } from '../utils/security';
 
 export const PlotDetailPage: React.FC = () => {
   const {
@@ -103,11 +100,9 @@ export const PlotDetailPage: React.FC = () => {
   const stateInfo = STATE_MAP[plot.state];
   const freshness = getFreshness(plot.lastConfirmedAt);
   const outlier = evaluatePriceOutlier(plot, listings);
-  const duty = estimateStampDuty(plot.state, plot.priceInr);
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${plot.locality}, ${plot.city}, ${plot.state} ${plot.pincode}`,
   )}`;
-  const officialPortalUrl = stateInfo ? sanitizeExternalUrl(stateInfo.portalUrl) : null;
   const plotInterestCount = inquiries.filter((i) => i.plotId === plot.id).length;
 
   const handleShare = async () => {
@@ -371,8 +366,8 @@ export const PlotDetailPage: React.FC = () => {
                   Seller’s Self-Declared Land Records
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                  <strong>Not verified by OpenZamin.</strong> Cross-check originals on{' '}
-                  {stateInfo?.officialPortalHint ?? 'your state land-records portal'} with an independent lawyer.
+                  <strong>Not verified by OpenZamin.</strong> Always cross-check original deeds and
+                  encumbrance records with an independent lawyer.
                 </p>
               </div>
               <span className="rounded-full bg-[var(--accent-earth-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-earth)]">
@@ -404,18 +399,6 @@ export const PlotDetailPage: React.FC = () => {
                 </span>
               </div>
             </div>
-            {officialPortalUrl && stateInfo && (
-              <a
-                href={officialPortalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="no-print mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-2 text-xs font-bold text-[var(--primary)] hover:opacity-90"
-              >
-                <Landmark className="h-3.5 w-3.5" />
-                <span>Verify on {stateInfo.portalName}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            )}
           </section>
 
           {/* Price vs Median visual bar */}
@@ -549,35 +532,6 @@ export const PlotDetailPage: React.FC = () => {
                 <span>Report listing</span>
               </button>
             </div>
-          </div>
-
-          {/* Indicative Stamp Duty Card */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <h2 className="text-sm font-bold text-[var(--ink)]">
-              Indicative All-In Cost ({plot.state})
-            </h2>
-            <div className="mt-3 space-y-2 text-[13px]">
-              <div className="flex justify-between text-[var(--ink-muted)]">
-                <span>Asking price</span>
-                <span className="tabular font-semibold text-[var(--ink)]">{formatInrCompact(plot.priceInr)}</span>
-              </div>
-              <div className="flex justify-between text-[var(--ink-muted)]">
-                <span>Est. Stamp Duty (~{duty.stampDutyPct}%)</span>
-                <span className="tabular">{formatInrCompact(duty.stampDutyInr)}</span>
-              </div>
-              <div className="flex justify-between text-[var(--ink-muted)]">
-                <span>Est. Registration (~{duty.registrationPct}%)</span>
-                <span className="tabular">{formatInrCompact(duty.registrationInr)}</span>
-              </div>
-              <div className="flex justify-between border-t border-[var(--border)] pt-2 font-bold text-[var(--ink)]">
-                <span>Rough total</span>
-                <span className="tabular">{formatInrCompact(duty.totalEstimatedInr)}</span>
-              </div>
-            </div>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--ink-subtle)]">
-              Indicative estimate only. Actual duty varies by gender concession, circle/guidance rate,
-              and local cess. Verify on {stateInfo?.officialPortalHint ?? 'state portal'}.
-            </p>
           </div>
 
           {/* Pre-Token Safety Card */}

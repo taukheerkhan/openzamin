@@ -15,7 +15,6 @@ import { useOpenZamin } from '../context/OpenZaminContext';
 import type { ReportReason } from '../types';
 import {
   containsPublicPhoneNumber,
-  estimateStampDuty,
   formatArea,
   formatInrCompact,
   formatRate,
@@ -624,7 +623,6 @@ export const CompareModal: React.FC = () => {
                   { label: 'Seller Role', render: (p: typeof selected[0]) => p.sellerRole },
                   { label: 'Boundary Wall', render: (p: typeof selected[0]) => (p.boundaryWall ? 'Yes' : 'No') },
                   { label: 'Land Records (self-declared)', render: (p: typeof selected[0]) => `Deed: ${p.docs.titleDeedAvailable} · EC: ${p.docs.encumbranceCert} · Conv: ${p.docs.landUseConverted}` },
-                  { label: 'Est. Total w/ Duty', render: (p: typeof selected[0]) => <span className="tabular font-semibold">{formatInrCompact(estimateStampDuty(p.state, p.priceInr).totalEstimatedInr)}</span> },
                   { label: 'Freshness', render: (p: typeof selected[0]) => getFreshness(p.lastConfirmedAt).label },
                 ].map((row) => (
                   <tr key={row.label}>
@@ -639,7 +637,7 @@ export const CompareModal: React.FC = () => {
               </tbody>
             </table>
             <p className="mt-4 text-[11px] text-[var(--ink-subtle)]">
-              All document statuses and prices are self-declared by sellers. Stamp duty estimates are indicative only.
+              All document statuses and prices are self-declared by sellers.
             </p>
           </div>
         )}

@@ -1,18 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  ArrowLeftRight,
   Bell,
   Bookmark,
   Building2,
-  Calculator,
+  ChevronDown,
   CornerUpRight,
   Factory,
   Fence,
   Home,
   IndianRupee,
-  Landmark,
   LayoutGrid,
-  Map as MapIcon,
+  MapPin,
   Plus,
   Route,
   Search,
@@ -22,6 +20,7 @@ import {
   Trees,
   UserCheck,
   Wallet,
+  X,
 } from 'lucide-react';
 import { INDIA_STATES } from '../data/india';
 import { useOpenZamin } from '../context/OpenZaminContext';
@@ -32,7 +31,6 @@ interface SubcategoryTile {
   label: string;
   hint: string;
   icon: typeof Home;
-  badge?: number;
   onClick: () => void;
 }
 
@@ -44,26 +42,11 @@ interface CategoryGroup {
 }
 
 export const HomePage: React.FC = () => {
-  const { listings, savedIds, inquiries, setFilters, setViewMode, navigate } = useOpenZamin();
+  const { setFilters, navigate } = useOpenZamin();
   const [query, setQuery] = useState('');
   const [stateName, setStateName] = useState('All');
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: 0 };
-    for (const p of listings) {
-      if (p.status === 'Hidden') continue;
-      counts.All = (counts.All || 0) + 1;
-      counts[p.category] = (counts[p.category] || 0) + 1;
-    }
-    return counts;
-  }, [listings]);
-
-  const pendingEnquiries = useMemo(
-    () => inquiries.filter((i) => i.sellerStatus === 'Pending').length,
-    [inquiries],
-  );
-
-  const openPlots = (patch: Partial<FilterState>, mapMode = false) => {
+  const openPlots = (patch: Partial<FilterState>) => {
     setFilters((prev) => ({
       ...prev,
       query: '',
@@ -81,7 +64,6 @@ export const HomePage: React.FC = () => {
       sort: 'fresh',
       ...patch,
     }));
-    setViewMode(mapMode ? 'map' : 'grid');
     navigate('plots');
   };
 
@@ -103,7 +85,6 @@ export const HomePage: React.FC = () => {
           label: 'Residential',
           hint: 'Home sites',
           icon: Home,
-          badge: categoryCounts.Residential ?? 0,
           onClick: () => openCategory('Residential'),
         },
         {
@@ -111,7 +92,6 @@ export const HomePage: React.FC = () => {
           label: 'Farmland',
           hint: 'Agri land',
           icon: Sprout,
-          badge: categoryCounts.Farmland ?? 0,
           onClick: () => openCategory('Farmland'),
         },
         {
@@ -119,7 +99,6 @@ export const HomePage: React.FC = () => {
           label: 'Farmhouse',
           hint: 'Weekend NA',
           icon: Trees,
-          badge: categoryCounts.Farmhouse ?? 0,
           onClick: () => openCategory('Farmhouse'),
         },
         {
@@ -127,7 +106,6 @@ export const HomePage: React.FC = () => {
           label: 'Commercial',
           hint: 'Retail & corner',
           icon: Store,
-          badge: categoryCounts.Commercial ?? 0,
           onClick: () => openCategory('Commercial'),
         },
         {
@@ -135,7 +113,6 @@ export const HomePage: React.FC = () => {
           label: 'Industrial',
           hint: 'Yard & depot',
           icon: Factory,
-          badge: categoryCounts.Industrial ?? 0,
           onClick: () => openCategory('Industrial'),
         },
         {
@@ -143,7 +120,6 @@ export const HomePage: React.FC = () => {
           label: 'All Plots',
           hint: 'Browse all',
           icon: LayoutGrid,
-          badge: categoryCounts.All ?? 0,
           onClick: () => openCategory('All'),
         },
       ],
@@ -198,58 +174,9 @@ export const HomePage: React.FC = () => {
       ],
     },
     {
-      id: 'tools-guides',
-      title: 'Tools & Land Records',
-      subtitle: 'Useful checks before you buy',
-      tiles: [
-        {
-          id: 'tg-map',
-          label: 'Price Map',
-          hint: 'India view',
-          icon: MapIcon,
-          onClick: () => openPlots({}, true),
-        },
-        {
-          id: 'tg-converter',
-          label: 'Unit Converter',
-          hint: 'Gaj & Gunta',
-          icon: ArrowLeftRight,
-          onClick: () => navigate('tools'),
-        },
-        {
-          id: 'tg-duty',
-          label: 'Stamp Duty',
-          hint: 'State est.',
-          icon: Calculator,
-          onClick: () => navigate('tools'),
-        },
-        {
-          id: 'tg-portals',
-          label: 'Govt Portals',
-          hint: '12 states',
-          icon: Landmark,
-          onClick: () => navigate('tools'),
-        },
-        {
-          id: 'tg-safety',
-          label: 'Safety Guide',
-          hint: 'Pre-token',
-          icon: ShieldCheck,
-          onClick: () => navigate('legal'),
-        },
-        {
-          id: 'tg-alerts',
-          label: 'Alerts',
-          hint: 'Saved search',
-          icon: Bell,
-          onClick: () => navigate('buyer'),
-        },
-      ],
-    },
-    {
       id: 'manage',
       title: 'Post & Manage',
-      subtitle: 'Your listings and shortlist',
+      subtitle: 'List a plot, view shortlist or enquiries',
       tiles: [
         {
           id: 'pm-post',
@@ -263,7 +190,6 @@ export const HomePage: React.FC = () => {
           label: 'Saved Plots',
           hint: 'Shortlist',
           icon: Bookmark,
-          badge: savedIds.length || undefined,
           onClick: () => navigate('buyer'),
         },
         {
@@ -271,8 +197,21 @@ export const HomePage: React.FC = () => {
           label: 'My Listings',
           hint: 'Enquiries',
           icon: Building2,
-          badge: pendingEnquiries || undefined,
           onClick: () => navigate('seller'),
+        },
+        {
+          id: 'pm-alerts',
+          label: 'Alerts',
+          hint: 'Saved search',
+          icon: Bell,
+          onClick: () => navigate('buyer'),
+        },
+        {
+          id: 'pm-safety',
+          label: 'Safety Guide',
+          hint: 'Pre-token',
+          icon: ShieldCheck,
+          onClick: () => navigate('legal'),
         },
       ],
     },
@@ -280,60 +219,75 @@ export const HomePage: React.FC = () => {
 
   return (
     <main className="w-full bg-[var(--band)] pb-14">
-      {/* Compact Header Band: Simple headline + single clean search bar */}
-      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-8 pt-8 sm:pb-10 sm:pt-11">
+      {/* Compact Header Band with redesigned airy pill search bar */}
+      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-9 pt-8 sm:pb-11 sm:pt-11">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="font-display text-[30px] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)] sm:text-[42px]">
             Plots &amp; land across India.
           </h1>
           <p className="mx-auto mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-[var(--ink-subtle)] sm:text-[16px]">
-            Choose a category below to browse listings, tools, or post your plot free.
+            Choose a category below to browse listings or post your plot free.
           </p>
 
+          {/* Redesigned modern elevated pill search bar */}
           <form
             onSubmit={handleSearch}
-            className="mx-auto mt-6 grid max-w-2xl grid-cols-1 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] sm:grid-cols-[1.45fr_1fr_auto] sm:divide-x sm:divide-y-0 sm:rounded-full"
+            className="mx-auto mt-7 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_8px_30px_-12px_rgba(20,25,22,0.12)] transition-shadow focus-within:border-[var(--border-strong)] focus-within:shadow-[0_10px_34px_-12px_rgba(20,83,45,0.2)] sm:flex sm:items-center sm:gap-1 sm:rounded-full sm:p-1.5"
           >
-            <div className="flex items-center gap-2.5 px-4 py-2">
-              <Search className="h-4 w-4 shrink-0 text-[var(--ink-subtle)]" />
+            <div className="flex flex-1 items-center gap-2.5 px-3 py-2 sm:py-0 sm:pl-4">
+              <Search className="h-[18px] w-[18px] shrink-0 text-[var(--primary)]" />
               <input
                 id="home-search-input"
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="City, locality, or PIN"
-                className="w-full bg-transparent text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
+                placeholder="Search city, locality, or PIN..."
+                className="w-full bg-transparent text-[14.5px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search"
+                  className="cursor-pointer rounded-full p-1 text-[var(--ink-subtle)] hover:bg-[var(--surface-alt)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
 
-            <div className="px-2">
-              <select
-                aria-label="Choose state"
-                value={stateName}
-                onChange={(e) => setStateName(e.target.value)}
-                className="h-11 w-full cursor-pointer bg-transparent px-2 text-[13.5px] font-medium text-[var(--ink)] focus:outline-none"
+            <div className="mt-1.5 flex items-center gap-2 border-t border-[var(--border)] pt-2 sm:mt-0 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-2">
+              <div className="relative flex flex-1 items-center sm:w-[162px] sm:flex-none">
+                <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-[var(--ink-subtle)]" />
+                <select
+                  aria-label="Choose state"
+                  value={stateName}
+                  onChange={(e) => setStateName(e.target.value)}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl bg-transparent pl-8 pr-7 text-[13px] font-medium text-[var(--ink)] focus:outline-none"
+                >
+                  <option value="All">All India</option>
+                  {INDIA_STATES.map((s) => (
+                    <option key={s.code} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+              </div>
+
+              <button
+                id="home-search-btn"
+                type="submit"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--primary)] px-6 text-[13.5px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)] sm:h-11 sm:rounded-full sm:px-7"
               >
-                <option value="All">All India (12 states)</option>
-                {INDIA_STATES.map((s) => (
-                  <option key={s.code} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                Search
+              </button>
             </div>
-
-            <button
-              id="home-search-btn"
-              type="submit"
-              className="h-11 cursor-pointer bg-[var(--primary)] px-6 text-[13.5px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
-            >
-              Search
-            </button>
           </form>
         </div>
       </section>
 
-      {/* Grouped Categories → Small Subcategory Icon Tiles (NO plot posts on Home) */}
+      {/* Grouped Categories → Small Subcategory Icon Tiles (no badge numbers, no plot posts) */}
       <div className="mx-auto max-w-5xl space-y-4 px-4 pt-6 sm:space-y-5 sm:px-6 sm:pt-8 lg:px-8">
         {groups.map((group) => (
           <section
@@ -353,8 +307,8 @@ export const HomePage: React.FC = () => {
 
             <div
               className={`mt-4 grid gap-2 sm:gap-3 ${
-                group.tiles.length <= 3
-                  ? 'grid-cols-3'
+                group.tiles.length === 5
+                  ? 'grid-cols-3 sm:grid-cols-5'
                   : 'grid-cols-3 sm:grid-cols-6'
               }`}
             >
@@ -368,13 +322,8 @@ export const HomePage: React.FC = () => {
                     onClick={tile.onClick}
                     className="group flex cursor-pointer flex-col items-center rounded-xl px-2 py-3 text-center transition-colors hover:bg-[var(--surface-alt)]"
                   >
-                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] transition-transform duration-150 group-hover:scale-105 sm:h-12 sm:w-12">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] transition-transform duration-150 group-hover:scale-105 sm:h-12 sm:w-12">
                       <Icon className="h-5 w-5" strokeWidth={1.9} />
-                      {tile.badge !== undefined && (
-                        <span className="tabular absolute -top-1.5 -right-1.5 min-w-[19px] rounded-full bg-[var(--ink)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--bg)]">
-                          {tile.badge}
-                        </span>
-                      )}
                     </span>
                     <span className="mt-2 text-[12px] font-semibold leading-tight text-[var(--ink)] sm:text-[12.5px]">
                       {tile.label}

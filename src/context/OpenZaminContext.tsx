@@ -147,7 +147,6 @@ function parseHashRoute(): { route: RouteName; plotId: string | null } {
   if (hash.startsWith('/post')) return { route: 'post', plotId: null };
   if (hash.startsWith('/buyer') || hash.startsWith('/activity')) return { route: 'buyer', plotId: null };
   if (hash.startsWith('/seller')) return { route: 'seller', plotId: null };
-  if (hash.startsWith('/tools')) return { route: 'tools', plotId: null };
   if (hash.startsWith('/login')) return { route: 'login', plotId: null };
   if (hash.startsWith('/legal')) return { route: 'legal', plotId: null };
   return { route: 'home', plotId: null };

@@ -32,7 +32,6 @@ export type RouteName =
   | 'post'
   | 'buyer'
   | 'seller'
-  | 'tools'
   | 'login'
   | 'legal';
 
