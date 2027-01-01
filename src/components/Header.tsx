@@ -75,15 +75,16 @@ export const Header: React.FC = () => {
             </button>
 
             {currentUser ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   id="nav-user-btn"
                   type="button"
                   onClick={() => navigate(currentUser.role === 'seller' ? 'seller' : 'buyer')}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
+                  aria-label="Account"
+                  title="Account"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
                 >
-                  <User className="h-3.5 w-3.5 text-[var(--ink)]" />
-                  <span>Account</span>
+                  <User className="h-3.5 w-3.5" />
                 </button>
                 <button
                   id="nav-logout-btn"
@@ -91,7 +92,7 @@ export const Header: React.FC = () => {
                   onClick={logout}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--danger-ink)]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -101,10 +102,11 @@ export const Header: React.FC = () => {
                 id="nav-login-btn"
                 type="button"
                 onClick={() => navigate('login')}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--primary)] px-3.5 text-[12px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
+                aria-label="Login"
+                title="Login"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
               >
                 <User className="h-3.5 w-3.5" />
-                <span>Login</span>
               </button>
             )}
           </div>

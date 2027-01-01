@@ -1,5 +1,67 @@
 import { STATE_MAP } from '../data/india';
-import type { AreaUnit, PlotListing } from '../types';
+import type { AreaUnit, PlotCategory, PlotListing } from '../types';
+
+export interface LandTerms {
+  label: string;       // Full readable type label e.g. "Agricultural Land"
+  plural: string;      // Page heading e.g. "Agricultural Land"
+  noun: string;        // Short noun e.g. "Plot", "Land", "Site", "Parcel"
+  areaLabel: string;   // e.g. "Plot Area", "Land Area", "Site Area"
+  refLabel: string;    // e.g. "Plot / Survey No.", "Survey / Khasra No."
+  settingCorner: string;
+  settingStandard: string;
+}
+
+const LAND_TERMS_MAP: Record<PlotCategory, LandTerms> = {
+  Residential: {
+    label: 'Residential Plot',
+    plural: 'Residential Plots',
+    noun: 'plot',
+    areaLabel: 'Plot Area',
+    refLabel: 'Plot / Survey No.',
+    settingCorner: 'Corner plot',
+    settingStandard: 'Standard plot',
+  },
+  Farmland: {
+    label: 'Agricultural Land',
+    plural: 'Agricultural Land',
+    noun: 'farmland',
+    areaLabel: 'Land Area',
+    refLabel: 'Survey / Khasra No.',
+    settingCorner: 'Corner farmland',
+    settingStandard: 'Agricultural parcel',
+  },
+  Farmhouse: {
+    label: 'Farmhouse Land',
+    plural: 'Farmhouse Land',
+    noun: 'farmhouse land',
+    areaLabel: 'Land Area',
+    refLabel: 'Survey / Gut No.',
+    settingCorner: 'Corner estate land',
+    settingStandard: 'Estate parcel',
+  },
+  Commercial: {
+    label: 'Commercial Site',
+    plural: 'Commercial Sites',
+    noun: 'site',
+    areaLabel: 'Site Area',
+    refLabel: 'Site / Survey No.',
+    settingCorner: 'Corner site',
+    settingStandard: 'Standard site',
+  },
+  Industrial: {
+    label: 'Industrial Land',
+    plural: 'Industrial Land',
+    noun: 'parcel',
+    areaLabel: 'Parcel Area',
+    refLabel: 'Parcel / Survey No.',
+    settingCorner: 'Corner parcel',
+    settingStandard: 'Industrial parcel',
+  },
+};
+
+export function getLandTerms(category: PlotCategory): LandTerms {
+  return LAND_TERMS_MAP[category] ?? LAND_TERMS_MAP.Residential;
+}
 
 export const SQFT_PER_UNIT: Record<AreaUnit, number> = {
   sqft: 1,

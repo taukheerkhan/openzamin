@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Flag, Heart, MapPin, Shield } from 'lucide-react';
 import { useOpenZamin } from '../context/OpenZaminContext';
 import type { PlotListing } from '../types';
-import { formatArea, formatInrCompact, formatRate } from '../utils/land';
+import { formatArea, formatInrCompact, formatRate, getLandTerms } from '../utils/land';
 
 interface PlotCardProps {
   plot: PlotListing;
@@ -36,6 +36,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
   const saved = savedIds.includes(plot.id);
   const isOwner = plot.sellerRole === 'Direct Owner';
   const approval = formatApprovalLabel(plot.docs.layoutApproval);
+  const terms = getLandTerms(plot.category);
 
   return (
     <article
@@ -53,7 +54,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
           type="button"
           onClick={() => navigate('plot', plot.id)}
           className="block h-full w-full cursor-pointer text-left"
-          aria-label={`View plot: ${plot.title}`}
+          aria-label={`View ${terms.noun}: ${plot.title}`}
         >
           {imgError ? (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[var(--ink-subtle)]">
@@ -93,7 +94,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             e.stopPropagation();
             toggleSave(plot.id);
           }}
-          aria-label={saved ? 'Remove from saved' : 'Save plot'}
+          aria-label={saved ? 'Remove from saved' : `Save ${terms.noun}`}
           className="absolute top-3 right-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-[#111111] shadow-xs transition-transform hover:scale-105"
         >
           <Heart className={`h-4 w-4 ${saved ? 'fill-[#111111] text-[#111111]' : ''}`} />

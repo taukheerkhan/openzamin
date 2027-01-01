@@ -216,7 +216,7 @@ export const SEED_PLOTS: PlotListing[] = [
   },
   {
     id: 'oz-hyd-201',
-    title: 'Corner commercial plot on Shamshabad Airport Link Road',
+    title: 'Corner commercial site on Shamshabad Airport Link Road',
     state: 'Telangana',
     city: 'Hyderabad',
     locality: 'Tukkuguda, ORR Exit 14',
@@ -539,7 +539,7 @@ export const SEED_PLOTS: PlotListing[] = [
   },
   {
     id: 'oz-noi-502',
-    title: 'High-visibility commercial corner plot near Jewar Expressway',
+    title: 'High-visibility commercial corner site near Jewar Expressway',
     state: 'Uttar Pradesh',
     city: 'Noida',
     locality: 'Yamuna Expressway Sector 22',
@@ -585,7 +585,7 @@ export const SEED_PLOTS: PlotListing[] = [
   },
   {
     id: 'oz-ahm-601',
-    title: 'Sanctioned-belt residential plot along Sanand-Nalsarovar Road',
+    title: 'Sanctioned-belt farmhouse land along Sanand-Nalsarovar Road',
     state: 'Gujarat',
     city: 'Ahmedabad',
     locality: 'Rethal, Sanand',
@@ -815,7 +815,7 @@ export const SEED_PLOTS: PlotListing[] = [
   },
   {
     id: 'oz-ind-1101',
-    title: 'Level industrial plot along Pithampur-Indore freight belt',
+    title: 'Level industrial parcel along Pithampur-Indore freight belt',
     state: 'Madhya Pradesh',
     city: 'Indore',
     locality: 'Super Corridor Side',

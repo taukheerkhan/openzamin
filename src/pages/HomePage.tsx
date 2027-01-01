@@ -84,24 +84,24 @@ export const HomePage: React.FC = () => {
     {
       id: 'land-types',
       title: 'Land Types',
-      subtitle: 'Pick a plot type to explore matching listings',
+      subtitle: 'Pick a land type to explore matching listings',
       tiles: [
-        { id: 'home-cat-residential', label: 'Residential', hint: 'Home sites', icon: Home, onClick: () => openCategory('Residential') },
+        { id: 'home-cat-residential', label: 'Residential', hint: 'Home plots', icon: Home, onClick: () => openCategory('Residential') },
         { id: 'home-cat-farmland', label: 'Farmland', hint: 'Agri land', icon: Sprout, onClick: () => openCategory('Farmland') },
-        { id: 'home-cat-farmhouse', label: 'Farmhouse', hint: 'Weekend NA', icon: Trees, onClick: () => openCategory('Farmhouse') },
-        { id: 'home-cat-commercial', label: 'Commercial', hint: 'Retail & shops', icon: Store, onClick: () => openCategory('Commercial') },
-        { id: 'home-cat-industrial', label: 'Industrial', hint: 'Yard & depot', icon: Factory, onClick: () => openCategory('Industrial') },
-        { id: 'home-cat-all', label: 'All Plots', hint: 'Browse all', icon: LayoutGrid, onClick: () => openCategory('All') },
+        { id: 'home-cat-farmhouse', label: 'Farmhouse', hint: 'Estate land', icon: Trees, onClick: () => openCategory('Farmhouse') },
+        { id: 'home-cat-commercial', label: 'Commercial', hint: 'Business sites', icon: Store, onClick: () => openCategory('Commercial') },
+        { id: 'home-cat-industrial', label: 'Industrial', hint: 'Land parcels', icon: Factory, onClick: () => openCategory('Industrial') },
+        { id: 'home-cat-all', label: 'All Land', hint: 'Browse all', icon: LayoutGrid, onClick: () => openCategory('All') },
       ],
     },
     {
       id: 'quick-filters',
       title: 'Quick Filters',
-      subtitle: 'Jump straight to plots that fit your need',
+      subtitle: 'Jump straight to listings that fit your need',
       tiles: [
         { id: 'qf-owners', label: 'Direct Owners', hint: 'Zero broker', icon: UserCheck, onClick: () => openPlots({ sellerRole: 'Direct Owner' }) },
-        { id: 'qf-corner', label: 'Corner Plots', hint: '2+ open sides', icon: CornerUpRight, onClick: () => openPlots({ cornerOnly: true }) },
-        { id: 'qf-walled', label: 'Walled Plots', hint: 'Fenced land', icon: Fence, onClick: () => openPlots({ boundaryOnly: true }) },
+        { id: 'qf-corner', label: 'Corner Land', hint: '2+ open sides', icon: CornerUpRight, onClick: () => openPlots({ cornerOnly: true }) },
+        { id: 'qf-walled', label: 'Walled Land', hint: 'Fenced parcel', icon: Fence, onClick: () => openPlots({ boundaryOnly: true }) },
         { id: 'qf-road', label: 'Wide Road', hint: '30 ft+ access', icon: Route, onClick: () => openPlots({ minRoadFt: 30 }) },
         { id: 'qf-under50', label: 'Under ₹50 L', hint: 'Budget picks', icon: Wallet, onClick: () => openPlots({ maxPriceInr: 5_000_000 }) },
         { id: 'qf-under1cr', label: 'Under ₹1 Cr', hint: 'Mid range', icon: IndianRupee, onClick: () => openPlots({ maxPriceInr: 10_000_000 }) },
@@ -113,11 +113,11 @@ export const HomePage: React.FC = () => {
           {
             id: 'manage',
             title: 'Your Account',
-            subtitle: 'Manage your listings, saved plots & alerts',
+            subtitle: 'Manage your listings, saved land & alerts',
             tiles: [
               { id: 'pm-seller', label: 'My Listings', hint: 'Enquiries', icon: Building2, onClick: () => navigate('seller') },
-              { id: 'pm-post', label: 'Post a Plot', hint: 'List free', icon: Plus, onClick: () => navigate('post') },
-              { id: 'pm-saved', label: 'Saved Plots', hint: 'Shortlist', icon: Bookmark, onClick: () => navigate('buyer') },
+              { id: 'pm-post', label: 'Post Listing', hint: 'List free', icon: Plus, onClick: () => navigate('post') },
+              { id: 'pm-saved', label: 'Saved', hint: 'Shortlist', icon: Bookmark, onClick: () => navigate('buyer') },
               { id: 'pm-alerts', label: 'Search Alerts', hint: 'Track criteria', icon: Bell, onClick: () => navigate('buyer') },
               { id: 'pm-safety', label: 'Safety Guide', hint: 'Pre-token', icon: ShieldCheck, onClick: () => navigate('legal') },
             ],
@@ -132,7 +132,7 @@ export const HomePage: React.FC = () => {
       <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-10 pt-8 sm:pb-14 sm:pt-14">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] sm:text-[48px]">
-            Direct plots &amp; land across India.
+            Direct land &amp; plots across India.
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--ink-subtle)] sm:text-[17px]">
             All 28 states &amp; 8 union territories. Clear specs, zero broker spam, and private owner contact.

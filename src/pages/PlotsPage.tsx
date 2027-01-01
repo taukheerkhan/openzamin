@@ -12,10 +12,10 @@ import { ONLY_STATES, ONLY_UTS } from '../data/india';
 import { useOpenZamin } from '../context/OpenZaminContext';
 import { PlotCard } from '../components/PlotCard';
 import type { AreaUnit, FacingDirection, PlotCategory, SellerRole, SortOption } from '../types';
-import { ALL_UNITS, UNIT_LABELS, daysSince, ratePerSqFt } from '../utils/land';
+import { ALL_UNITS, UNIT_LABELS, daysSince, getLandTerms, ratePerSqFt } from '../utils/land';
 
 const CATEGORIES: Array<{ id: 'All' | PlotCategory; label: string }> = [
-  { id: 'All', label: 'All Plots' },
+  { id: 'All', label: 'All' },
   { id: 'Residential', label: 'Residential' },
   { id: 'Farmland', label: 'Farmland' },
   { id: 'Farmhouse', label: 'Farmhouse' },
@@ -155,7 +155,7 @@ export const PlotsPage: React.FC = () => {
     if (filters.minRoadFt !== null)
       chips.push({ key: 'road', label: `${filters.minRoadFt} ft+ road`, clear: () => setFilters((f) => ({ ...f, minRoadFt: null })) });
     if (filters.cornerOnly)
-      chips.push({ key: 'corner', label: 'Corner plot', clear: () => setFilters((f) => ({ ...f, cornerOnly: false })) });
+      chips.push({ key: 'corner', label: 'Corner land', clear: () => setFilters((f) => ({ ...f, cornerOnly: false })) });
     if (filters.boundaryOnly)
       chips.push({ key: 'wall', label: 'Boundary wall', clear: () => setFilters((f) => ({ ...f, boundaryOnly: false })) });
     if (filters.gatedOnly)
@@ -190,7 +190,7 @@ export const PlotsPage: React.FC = () => {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h1 className="font-display text-[26px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
-                {filters.category === 'All' ? 'Explore Plots' : `${filters.category} Plots`}
+                {filters.category === 'All' ? 'Explore Land' : getLandTerms(filters.category).plural}
               </h1>
               <p className="mt-0.5 text-[13.5px] text-[var(--ink-subtle)]">
                 Browse direct land listings by city, budget, and authority approval
@@ -520,7 +520,7 @@ export const PlotsPage: React.FC = () => {
                   onClick={() => setShowMoreFilters(false)}
                   className="h-9 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-xs font-semibold text-[var(--bg)] hover:opacity-85"
                 >
-                  Show {visibleListings.length} plots
+                  Show {visibleListings.length} listings
                 </button>
               </div>
             </div>
@@ -555,7 +555,7 @@ export const PlotsPage: React.FC = () => {
 
         {visibleListings.length === 0 ? (
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
-            <h2 className="text-lg font-semibold text-[var(--ink)]">No matching plots</h2>
+            <h2 className="text-lg font-semibold text-[var(--ink)]">No matching listings</h2>
             <p className="mt-1.5 text-sm text-[var(--ink-subtle)]">
               Try another state, widen your budget, or clear filters.
             </p>
@@ -564,7 +564,7 @@ export const PlotsPage: React.FC = () => {
               onClick={resetFilters}
               className="mt-5 h-9 cursor-pointer rounded-full bg-[var(--primary)] px-5 text-xs font-semibold text-[var(--primary-ink)]"
             >
-              Show all plots
+              Show all listings
             </button>
           </div>
         ) : (
