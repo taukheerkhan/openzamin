@@ -3,69 +3,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Paytm-inspired crisp Indian super-app palette: solid, bright, trustworthy, zero glass */
-  --bg: #f3f7fc;
-  --band: #eaf3fb;
+  /* Seamless Apple-inspired light palette: zero glass, quiet tonal bands */
+  --bg: #ffffff;
+  --band: #f5f5f7;
   --surface: #ffffff;
-  --surface-alt: #f0f5fa;
-  --header-bg: #ffffff;
-  --ink: #0f1b2d;
-  --ink-muted: #42546b;
-  --ink-subtle: #64748b;
-  --border: #dfe8f2;
-  --border-strong: #c5d4e6;
-  --navy: #002970;
-  --navy-hover: #001f57;
-  --sky: #00a8e8;
-  --sky-soft: #e6f6fd;
-  --primary: #0070b8;
-  --primary-hover: #005b96;
-  --primary-soft: #e7f4fc;
+  --surface-alt: #f5f5f7;
+  --header-bg: #fbfbfd;
+  --ink: #1d1d1f;
+  --ink-muted: #515154;
+  --ink-subtle: #6e6e73;
+  --border: #e5e5ea;
+  --border-strong: #d2d2d7;
+  --primary: #14532d;
+  --primary-hover: #0e3d21;
+  --primary-soft: #eef5f0;
   --primary-ink: #ffffff;
-  --positive: #0f7b4f;
-  --positive-soft: #e8f7f0;
-  --accent-earth: #9a5b2c;
-  --accent-earth-soft: #fdf3ea;
-  --warn-ink: #92400e;
-  --warn-bg: #fff5e0;
+  --accent-earth: #8b4c24;
+  --accent-earth-soft: #f9f2ec;
+  --warn-ink: #8a4b00;
+  --warn-bg: #fff4e5;
   --danger-ink: #b91c1c;
   --danger-bg: #fef2f2;
-  --info-ink: #005b96;
-  --info-bg: #e7f4fc;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --info-ink: #005bb5;
+  --info-bg: #eff6ff;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
 }
 
 .dark {
-  --bg: #0b121c;
-  --band: #101a28;
-  --surface: #141f2e;
-  --surface-alt: #1b283b;
-  --header-bg: #101a28;
-  --ink: #f1f5f9;
-  --ink-muted: #cbd5e1;
-  --ink-subtle: #94a3b8;
-  --border: #243347;
-  --border-strong: #324660;
-  --navy: #1d4ed8;
-  --navy-hover: #2563eb;
-  --sky: #38bdf8;
-  --sky-soft: #102a42;
-  --primary: #38bdf8;
-  --primary-hover: #7dd3fc;
-  --primary-soft: #122b42;
-  --primary-ink: #061321;
-  --positive: #34d399;
-  --positive-soft: #0f2a21;
+  /* Seamless Apple-inspired dark palette */
+  --bg: #000000;
+  --band: #161617;
+  --surface: #1c1c1e;
+  --surface-alt: #242426;
+  --header-bg: #161617;
+  --ink: #f5f5f7;
+  --ink-muted: #c7c7cc;
+  --ink-subtle: #8e8e93;
+  --border: #2c2c2e;
+  --border-strong: #3a3a3c;
+  --primary: #34d399;
+  --primary-hover: #6ee7b7;
+  --primary-soft: #102a20;
+  --primary-ink: #05140d;
   --accent-earth: #e5a976;
-  --accent-earth-soft: #2a2016;
+  --accent-earth-soft: #281e16;
   --warn-ink: #fcd34d;
   --warn-bg: #2a210f;
   --danger-ink: #fca5a5;
   --danger-bg: #2c1616;
-  --info-ink: #7dd3fc;
-  --info-bg: #122b42;
+  --info-ink: #93c5fd;
+  --info-bg: #142235;
 }
 
 html {
@@ -75,6 +64,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -96,26 +86,26 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean crisp Paytm-style solid cards */
-.paytm-card,
-.apple-card,
+/* Clean solid elevated surfaces — NO glass blur */
+.apple-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.apple-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.14);
+}
+
+.dark .apple-card:hover {
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.65);
+}
+
+/* Compatibility aliases (solid, opaque, zero glass) */
 .soft-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 2px 10px -6px rgba(0, 41, 112, 0.1);
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-}
-
-.paytm-card:hover,
-.apple-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: 0 8px 22px -12px rgba(0, 41, 112, 0.16);
-}
-
-.dark .paytm-card,
-.dark .apple-card,
-.dark .soft-card {
-  box-shadow: 0 2px 12px -6px rgba(0, 0, 0, 0.55);
 }
 
 .kpi-gradient {
@@ -124,14 +114,6 @@ h1, h2, h3, .font-display {
 
 .surface-glass {
   background-color: var(--header-bg);
-}
-
-.paytm-hero-band {
-  background: linear-gradient(135deg, #002970 0%, #0046a8 65%, #0070b8 100%);
-}
-
-.dark .paytm-hero-band {
-  background: linear-gradient(135deg, #0b1930 0%, #102a52 65%, #0c3d63 100%);
 }
 
 @keyframes pageFadeIn {
@@ -157,13 +139,14 @@ h1, h2, h3, .font-display {
 }
 
 .animate-page-in {
-  animation: pageFadeIn 190ms ease-out both;
+  animation: pageFadeIn 200ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 .animate-modal-rise {
-  animation: modalRise 190ms ease-out both;
+  animation: modalRise 200ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
+/* Subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -180,7 +163,7 @@ h1, h2, h3, .font-display {
 }
 
 :focus-visible {
-  outline: 2px solid var(--sky);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 

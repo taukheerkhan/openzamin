@@ -33,8 +33,6 @@ export type RouteName =
   | 'seller'
   | 'tools'
   | 'login'
-  | 'buyer-login'
-  | 'seller-login'
   | 'legal';
 
 export type SortOption =

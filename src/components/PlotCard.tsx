@@ -89,7 +89,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             {plot.category}
           </span>
           {plot.status === 'Sold' && (
-            <span className="rounded-full bg-[#002970] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-[#1d1d1f] px-2.5 py-0.5 text-[11px] font-semibold text-white">
               Sold
             </span>
           )}
@@ -97,8 +97,8 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 isOwner
-                  ? 'bg-[#0f7b4f] text-white'
-                  : 'bg-[#002970] text-white'
+                  ? 'bg-[#14532d] text-white'
+                  : 'bg-[#1d1d1f] text-white'
               }`}
             >
               {isOwner ? 'Owner' : plot.sellerRole.split(' ')[0]}

@@ -174,7 +174,7 @@ export const BuyerHubPage: React.FC = () => {
           {!currentUser && (
             <button
               type="button"
-              onClick={() => navigate('buyer-login')}
+              onClick={() => navigate('login')}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-xs font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
             >
               <Lock className="h-3.5 w-3.5" />
