@@ -48,6 +48,7 @@ interface PersistedState {
   recentlyViewedIds: string[];
   savedSearches: SavedSearchAlert[];
   checklists: Record<string, Partial<Record<BuyerChecklistKey, boolean>>>;
+  shortlistNotes: Record<string, string>;
   inquiries: Inquiry[];
   blockedBuyers: string[];
   reports: ReportEntry[];
@@ -64,10 +65,16 @@ const DEFAULT_FILTERS: FilterState = {
   sellerRole: 'All',
   maxPriceInr: null,
   minAreaSqFt: null,
+  maxAreaSqFt: null,
+  maxAgeDays: null,
   facing: 'All',
   minRoadFt: null,
   cornerOnly: false,
   boundaryOnly: false,
+  gatedOnly: false,
+  utilitiesReady: false,
+  negotiableOnly: false,
+  clearTitleDeclared: false,
   excludeStale: false,
   sort: 'fresh',
 };
@@ -82,6 +89,7 @@ function makeSeedState(theme: 'light' | 'dark' = 'light', displayUnit: AreaUnit 
     recentlyViewedIds: [],
     savedSearches: SEED_SAVED_SEARCHES,
     checklists: {},
+    shortlistNotes: {},
     inquiries: SEED_SELLER_INQUIRIES,
     blockedBuyers: [],
     reports: [],
@@ -116,6 +124,7 @@ function loadInitialState(): PersistedState {
           recentlyViewedIds: Array.isArray(parsed.recentlyViewedIds) ? parsed.recentlyViewedIds.slice(0, 10) : [],
           savedSearches: Array.isArray(parsed.savedSearches) ? parsed.savedSearches : SEED_SAVED_SEARCHES,
           checklists: parsed.checklists && typeof parsed.checklists === 'object' ? parsed.checklists : {},
+          shortlistNotes: parsed.shortlistNotes && typeof parsed.shortlistNotes === 'object' ? parsed.shortlistNotes : {},
           inquiries: Array.isArray(parsed.inquiries)
             ? parsed.inquiries.map((inq) => ({
                 ...inq,
@@ -183,6 +192,7 @@ interface OpenZaminContextValue {
   recentlyViewedIds: string[];
   savedSearches: SavedSearchAlert[];
   checklists: Record<string, Partial<Record<BuyerChecklistKey, boolean>>>;
+  shortlistNotes: Record<string, string>;
   inquiries: Inquiry[];
   blockedBuyers: string[];
   reports: ReportEntry[];
@@ -201,6 +211,7 @@ interface OpenZaminContextValue {
   clearCompare: () => void;
   incrementView: (plotId: string) => void;
   toggleChecklistItem: (plotId: string, key: BuyerChecklistKey) => void;
+  setShortlistNote: (plotId: string, note: string) => void;
   addSavedSearch: (label: string, snapshot: Partial<FilterState>) => void;
   deleteSavedSearch: (id: string) => void;
   applySavedSearch: (alert: SavedSearchAlert) => void;
@@ -609,6 +620,16 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
+  const setShortlistNote = useCallback((plotId: string, note: string) => {
+    setState((prev) => ({
+      ...prev,
+      shortlistNotes: {
+        ...prev.shortlistNotes,
+        [plotId]: sanitizePlainText(note, 280),
+      },
+    }));
+  }, []);
+
   const addSavedSearch = useCallback(
     (label: string, snapshot: Partial<FilterState>) => {
       const entry: SavedSearchAlert = {
@@ -931,6 +952,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           grievances: Array.isArray(parsed.grievances) ? parsed.grievances : prev.grievances,
           savedSearches: Array.isArray(parsed.savedSearches) ? parsed.savedSearches : prev.savedSearches,
           checklists: parsed.checklists && typeof parsed.checklists === 'object' ? parsed.checklists : prev.checklists,
+          shortlistNotes: parsed.shortlistNotes && typeof parsed.shortlistNotes === 'object' ? parsed.shortlistNotes : prev.shortlistNotes,
         }));
         showToast('Backup imported successfully', 'success');
         return true;
@@ -972,6 +994,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       recentlyViewedIds: state.recentlyViewedIds,
       savedSearches: state.savedSearches,
       checklists: state.checklists,
+      shortlistNotes: state.shortlistNotes,
       inquiries: state.inquiries,
       blockedBuyers: state.blockedBuyers,
       reports: state.reports,
@@ -990,6 +1013,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       clearCompare,
       incrementView,
       toggleChecklistItem,
+      setShortlistNote,
       addSavedSearch,
       deleteSavedSearch,
       applySavedSearch,
@@ -1044,6 +1068,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       clearCompare,
       incrementView,
       toggleChecklistItem,
+      setShortlistNote,
       addSavedSearch,
       deleteSavedSearch,
       applySavedSearch,

@@ -107,9 +107,10 @@ export const PlotDetailPage: React.FC = () => {
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${encodeURIComponent(plot.id)}`;
+    const summary = `${plot.title} — ${formatInrCompact(plot.priceInr)} (${formatArea(plot.areaSqFt, displayUnit)}, ${plot.roadWidthFt} ft road, ${plot.facing}) in ${plot.locality}, ${plot.city}, ${plot.state}.\n${shareUrl}`;
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      showToast('Listing link copied', 'success');
+      await navigator.clipboard.writeText(summary);
+      showToast('Plot summary & link copied', 'success');
     } catch {
       showToast('Copy link from your browser address bar', 'info');
     }
@@ -398,6 +399,14 @@ export const PlotDetailPage: React.FC = () => {
                   {plot.docs.layoutApproval}
                 </span>
               </div>
+              {plot.docs.reraNumber && (
+                <div className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
+                  <span className="text-[var(--ink)]">RERA No. (self-declared)</span>
+                  <span className="tabular text-right text-xs font-semibold text-[var(--ink-muted)]">
+                    {plot.docs.reraNumber}
+                  </span>
+                </div>
+              )}
             </div>
           </section>
 

@@ -6,7 +6,7 @@ import {
   Lock,
   ShieldAlert,
 } from 'lucide-react';
-import { INDIA_STATES, STATE_MAP } from '../data/india';
+import { INDIA_STATES, ONLY_STATES, ONLY_UTS, STATE_MAP } from '../data/india';
 import { SAMPLE_IMAGE_LIBRARY } from '../data/seedPlots';
 import { useOpenZamin } from '../context/OpenZaminContext';
 import type {
@@ -32,6 +32,7 @@ export const PostPlotPage: React.FC = () => {
 
   const [stateName, setStateName] = useState('Karnataka');
   const [city, setCity] = useState('Bengaluru');
+  const [customCity, setCustomCity] = useState('');
   const [locality, setLocality] = useState('');
   const [pincode, setPincode] = useState('');
   const [title, setTitle] = useState('');
@@ -62,6 +63,7 @@ export const PostPlotPage: React.FC = () => {
   const [conversion, setConversion] = useState<DocDeclaration>('Yes');
   const [localRecord, setLocalRecord] = useState<DocDeclaration>('Yes');
   const [layoutApproval, setLayoutApproval] = useState('');
+  const [reraNumber, setReraNumber] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
 
@@ -119,6 +121,7 @@ export const PostPlotPage: React.FC = () => {
     const info = STATE_MAP[nextState];
     if (info && info.cities.length > 0) {
       setCity(info.cities[0].name);
+      setCustomCity('');
     }
   };
 
@@ -195,7 +198,7 @@ export const PostPlotPage: React.FC = () => {
         : currentUser?.phoneMasked ?? '+91 98••••2140',
       title: sanitizePlainText(title, 140),
       state: stateName,
-      city,
+      city: city === '__other__' ? sanitizePlainText(customCity, 60) || citiesForState[0].name : city,
       locality: sanitizePlainText(locality, 100),
       pincode: pincode.trim(),
       lat: cityInfo.lat + jitter(),
@@ -233,6 +236,7 @@ export const PostPlotPage: React.FC = () => {
         landUseConverted: conversion,
         localRecordStatus: localRecord,
         layoutApproval: sanitizePlainText(layoutApproval, 120) || 'Self-declared individual parcel',
+        reraNumber: sanitizePlainText(reraNumber, 60) || undefined,
       },
     });
 
@@ -272,11 +276,20 @@ export const PostPlotPage: React.FC = () => {
                 onChange={(e) => handleStateChange(e.target.value)}
                 className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
               >
-                {INDIA_STATES.map((s) => (
-                  <option key={s.code} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
+                <optgroup label="States">
+                  {ONLY_STATES.map((s) => (
+                    <option key={s.code} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Union Territories">
+                  {ONLY_UTS.map((s) => (
+                    <option key={s.code} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
             <div>
@@ -294,7 +307,17 @@ export const PostPlotPage: React.FC = () => {
                     {c.name}
                   </option>
                 ))}
+                <option value="__other__">Other city / town...</option>
               </select>
+              {city === '__other__' && (
+                <input
+                  type="text"
+                  value={customCity}
+                  onChange={(e) => setCustomCity(e.target.value)}
+                  placeholder="Enter your city or town"
+                  className="mt-2 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                />
+              )}
             </div>
             <div>
               <label htmlFor="post-locality" className="text-xs font-semibold text-[var(--ink)]">
@@ -674,18 +697,33 @@ export const PostPlotPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <div className="mt-3">
-            <label htmlFor="post-approval" className="text-xs font-semibold text-[var(--ink)]">
-              Declared Approval / Layout Authority (optional)
-            </label>
-            <input
-              id="post-approval"
-              type="text"
-              value={layoutApproval}
-              onChange={(e) => setLayoutApproval(e.target.value)}
-              placeholder="e.g. Individual plot / DTCP / BMRDA / HMDA / 90-A"
-              className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
-            />
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="post-approval" className="text-xs font-semibold text-[var(--ink)]">
+                Declared Approval / Layout Authority (optional)
+              </label>
+              <input
+                id="post-approval"
+                type="text"
+                value={layoutApproval}
+                onChange={(e) => setLayoutApproval(e.target.value)}
+                placeholder="e.g. Individual / DTCP / BMRDA / HMDA / 90-A"
+                className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="post-rera" className="text-xs font-semibold text-[var(--ink)]">
+                RERA Registration No. (optional, self-declared)
+              </label>
+              <input
+                id="post-rera"
+                type="text"
+                value={reraNumber}
+                onChange={(e) => setReraNumber(e.target.value)}
+                placeholder="Leave blank if individual resale plot"
+                className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+              />
+            </div>
           </div>
         </section>
 

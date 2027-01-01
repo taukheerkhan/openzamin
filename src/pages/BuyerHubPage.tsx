@@ -41,6 +41,8 @@ export const BuyerHubPage: React.FC = () => {
     recentlyViewedIds,
     savedSearches,
     checklists,
+    shortlistNotes,
+    setShortlistNote,
     inquiries,
     reports,
     grievances,
@@ -263,6 +265,20 @@ export const BuyerHubPage: React.FC = () => {
                           style={{ width: `${Math.round((completed / BUYER_CHECKLIST_ITEMS.length) * 100)}%` }}
                         />
                       </div>
+                      {open && (
+                        <div className="mt-3 border-t border-[var(--border)] pt-3">
+                          <label className="text-[11px] font-semibold text-[var(--ink-subtle)]">
+                            Your private note
+                          </label>
+                          <input
+                            type="text"
+                            value={shortlistNotes[plot.id] ?? ""}
+                            onChange={(e) => setShortlistNote(plot.id, e.target.value)}
+                            placeholder="e.g. Good 40 ft road, visit Sunday, offer ₹44L"
+                            className="mt-1 h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)]"
+                          />
+                        </div>
+                      )}
                       {open && (
                         <ul className="mt-3 space-y-2 border-t border-[var(--border)] pt-3">
                           {BUYER_CHECKLIST_ITEMS.map((item) => {

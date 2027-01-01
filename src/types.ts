@@ -205,10 +205,16 @@ export interface FilterState {
   sellerRole: 'All' | SellerRole;
   maxPriceInr: number | null;
   minAreaSqFt: number | null;
+  maxAreaSqFt: number | null;
+  maxAgeDays: number | null;
   facing: 'All' | FacingDirection;
   minRoadFt: number | null;
   cornerOnly: boolean;
   boundaryOnly: boolean;
+  gatedOnly: boolean;
+  utilitiesReady: boolean;
+  negotiableOnly: boolean;
+  clearTitleDeclared: boolean;
   excludeStale: boolean;
   sort: SortOption;
 }
