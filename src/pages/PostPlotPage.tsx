@@ -243,6 +243,38 @@ export const PostPlotPage: React.FC = () => {
     navigate('plot', created.id);
   };
 
+  if (!currentUser) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <Lock className="h-6 w-6" />
+        </span>
+        <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+          Sign in to post a plot
+        </h1>
+        <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink-subtle)]">
+          Your listings and buyer enquiries stay private inside your account.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('login')}
+            className="h-10 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('plots')}
+            className="h-10 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+          >
+            Explore plots
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8">
       <div>

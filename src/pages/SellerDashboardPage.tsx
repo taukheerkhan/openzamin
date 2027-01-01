@@ -8,6 +8,7 @@ import {
   Edit3,
   Lock,
   MapPin,
+  MoreHorizontal,
   PauseCircle,
   Phone,
   PlayCircle,
@@ -22,12 +23,12 @@ import type { FacingDirection, Inquiry, InquirySellerStatus, PlotListing } from 
 import { formatArea, formatInrCompact, formatRate, getFreshness } from '../utils/land';
 import { downloadCsv } from '../utils/security';
 
-const STATUS_META: Record<InquirySellerStatus, { label: string; dot: string; text: string }> = {
-  Pending: { label: 'New', dot: 'bg-amber-500', text: 'text-[var(--warn-ink)]' },
-  Approved: { label: 'Approved', dot: 'bg-blue-500', text: 'text-[var(--info-ink)]' },
-  'Number Shared': { label: 'Number shared', dot: 'bg-emerald-600', text: 'text-[var(--primary)]' },
-  Contacted: { label: 'Contacted', dot: 'bg-emerald-600', text: 'text-[var(--primary)]' },
-  Declined: { label: 'Declined', dot: 'bg-rose-500', text: 'text-[var(--danger-ink)]' },
+const STATUS_META: Record<InquirySellerStatus, { label: string; bg: string; text: string }> = {
+  Pending: { label: 'New', bg: 'bg-amber-500/12', text: 'text-[var(--warn-ink)]' },
+  Approved: { label: 'Approved', bg: 'bg-blue-500/12', text: 'text-[var(--info-ink)]' },
+  'Number Shared': { label: 'Number shared', bg: 'bg-[var(--primary-soft)]', text: 'text-[var(--primary)]' },
+  Contacted: { label: 'Contacted', bg: 'bg-[var(--primary-soft)]', text: 'text-[var(--primary)]' },
+  Declined: { label: 'Declined', bg: 'bg-rose-500/12', text: 'text-[var(--danger-ink)]' },
 };
 
 type LeadFilter = 'all' | 'pending' | 'number';
@@ -153,7 +154,7 @@ const EditListingModal: React.FC<{
               type="checkbox"
               checked={negotiable}
               onChange={(e) => setNegotiable(e.target.checked)}
-              className="h-4 w-4 accent-[var(--ink)]"
+              className="h-4 w-4 accent-[var(--primary)]"
             />
             <span>Price negotiable</span>
           </label>
@@ -178,7 +179,7 @@ const EditListingModal: React.FC<{
             <button
               id="edit-save-btn"
               type="submit"
-              className="h-9 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-xs font-medium text-[var(--bg)]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--primary)] px-5 text-xs font-semibold text-[var(--primary-ink)]"
             >
               Save changes
             </button>
@@ -197,7 +198,6 @@ export const SellerDashboardPage: React.FC = () => {
     currentUser,
     displayUnit,
     navigate,
-    loginDemoSeller,
     updateListing,
     refreshListingFreshness,
     togglePauseInquiries,
@@ -212,22 +212,24 @@ export const SellerDashboardPage: React.FC = () => {
 
   const [editingPlot, setEditingPlot] = useState<PlotListing | null>(null);
   const [showBlocked, setShowBlocked] = useState(false);
-  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+  // Start collapsed so listing cards are super clean and scannable
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [revealedContactIds, setRevealedContactIds] = useState<Record<string, boolean>>({});
   const [filterByPlot, setFilterByPlot] = useState<Record<string, LeadFilter>>({});
   const [thumbErrors, setThumbErrors] = useState<Record<string, boolean>>({});
 
-  const activeOwnerId =
-    currentUser?.role === 'seller' || currentUser?.role === 'both'
-      ? currentUser.id
-      : DEMO_SELLER_ID;
-
-  const isPreviewMode = !currentUser || currentUser.role === 'buyer';
+  const activeOwnerId = currentUser?.id ?? DEMO_SELLER_ID;
 
   const sellerPlots = useMemo(() => {
+    if (!currentUser) return [];
     return listings.filter(
-      (p) => p.ownerId === activeOwnerId || p.isUserCreated || (isPreviewMode && p.ownerId === DEMO_SELLER_ID),
+      (p) =>
+        p.ownerId === activeOwnerId ||
+        p.isUserCreated ||
+        (currentUser.role !== 'buyer' && p.ownerId === DEMO_SELLER_ID),
     );
-  }, [listings, activeOwnerId, isPreviewMode]);
+  }, [listings, activeOwnerId, currentUser]);
 
   const inquiriesByPlot = useMemo(() => {
     const map: Record<string, Inquiry[]> = {};
@@ -248,18 +250,48 @@ export const SellerDashboardPage: React.FC = () => {
 
   const metrics = useMemo(() => {
     const activeCount = sellerPlots.filter((p) => p.status === 'Active').length;
-    const totalViews = sellerPlots.reduce((sum, p) => sum + (p.viewsCount || 0), 0);
     const interestedCount = allSellerInquiries.length;
-    const pendingCount = allSellerInquiries.filter((i) => i.sellerStatus === 'Pending').length;
     const numberReqCount = allSellerInquiries.filter((i) => i.requestedNumber).length;
-    const highestOffer = allSellerInquiries.reduce(
-      (max, i) => (i.offerAmountInr && i.offerAmountInr > max ? i.offerAmountInr : max),
-      0,
-    );
-    return { activeCount, totalViews, interestedCount, pendingCount, numberReqCount, highestOffer };
+    return { activeCount, interestedCount, numberReqCount };
   }, [sellerPlots, allSellerInquiries]);
 
-  const hiddenPlots = useMemo(() => listings.filter((p) => p.status === 'Hidden'), [listings]);
+  const hiddenPlots = useMemo(
+    () => (currentUser ? listings.filter((p) => p.status === 'Hidden') : []),
+    [listings, currentUser],
+  );
+
+  // Strict login gate — listings are NEVER shown before login
+  if (!currentUser) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <Lock className="h-6 w-6" />
+        </span>
+        <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+          Sign in to view your listings
+        </h1>
+        <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink-subtle)]">
+          Post plots free, review buyer offers, and control who can request your phone number.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('login')}
+            className="h-10 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('plots')}
+            className="h-10 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+          >
+            Explore plots
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   const handleExportCsv = () => {
     const headers = [
@@ -299,111 +331,104 @@ export const SellerDashboardPage: React.FC = () => {
     showToast('Enquiries exported to CSV', 'success');
   };
 
-  const toggleCollapse = (plotId: string) =>
-    setCollapsedIds((prev) => ({ ...prev, [plotId]: !prev[plotId] }));
+  const toggleExpand = (plotId: string) =>
+    setExpandedIds((prev) => ({ ...prev, [plotId]: !prev[plotId] }));
 
   return (
-    <main className="w-full">
-      {/* Top seamless band */}
+    <main className="w-full pb-12">
+      {/* Calm spacious top band */}
       <section className="w-full border-b border-[var(--border)] bg-[var(--band)] py-8 sm:py-10">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h1 className="font-display text-[28px] font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
+              <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
                 My Listings
               </h1>
-              <p className="mt-1 text-[14.5px] text-[var(--ink-subtle)]">
-                Review enquiries, offers, and phone-number requests directly below each post.
+              <p className="mt-1 text-[14px] text-[var(--ink-subtle)]">
+                Tap any listing below to read its buyer enquiries.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                disabled={allSellerInquiries.length === 0}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)] disabled:opacity-45"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Export CSV</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBlocked((v) => !v)}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
-              >
-                <Ban className="h-3.5 w-3.5" />
-                <span>Blocked ({blockedBuyers.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('post')}
-                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[var(--ink)] px-4 text-xs font-medium text-[var(--bg)] hover:opacity-85"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Post Plot</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => navigate('post')}
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--primary)] px-5 text-[13px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Post Plot</span>
+            </button>
+          </div>
+
+          {/* 3 clean, breathable summary figures */}
+          <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[var(--border)] pt-6">
+            <div>
+              <p className="text-[12px] font-medium text-[var(--ink-subtle)]">Active</p>
+              <p className="tabular mt-0.5 text-[28px] font-bold tracking-tight text-[var(--ink)]">
+                {metrics.activeCount}
+              </p>
+            </div>
+            <div>
+              <p className="text-[12px] font-medium text-[var(--ink-subtle)]">Enquiries</p>
+              <p className="tabular mt-0.5 text-[28px] font-bold tracking-tight text-[var(--ink)]">
+                {metrics.interestedCount}
+              </p>
+            </div>
+            <div>
+              <p className="text-[12px] font-medium text-[var(--ink-subtle)]">Phone requests</p>
+              <p className="tabular mt-0.5 text-[28px] font-bold tracking-tight text-[var(--primary)]">
+                {metrics.numberReqCount}
+              </p>
             </div>
           </div>
 
-          {/* Open hairline summary numbers */}
-          <div className="mt-7 grid grid-cols-2 gap-y-5 border-t border-[var(--border)] pt-6 sm:grid-cols-4 sm:divide-x sm:divide-[var(--border)]">
-            {[
-              { label: 'Active posts', value: metrics.activeCount, sub: `${sellerPlots.length} total` },
-              { label: 'Views', value: metrics.totalViews.toLocaleString('en-IN'), sub: 'Across your plots' },
-              { label: 'Enquiries', value: metrics.interestedCount, sub: `${metrics.pendingCount} awaiting reply` },
-              {
-                label: 'Number requests',
-                value: metrics.numberReqCount,
-                sub: metrics.highestOffer > 0 ? `Top offer ${formatInrCompact(metrics.highestOffer)}` : 'No offers yet',
-              },
-            ].map((item, idx) => (
-              <div key={item.label} className={idx > 0 ? 'sm:pl-6' : ''}>
-                <p className="text-[12px] text-[var(--ink-subtle)]">{item.label}</p>
-                <p className="tabular mt-0.5 text-[28px] font-semibold tracking-tight text-[var(--ink)]">
-                  {item.value}
-                </p>
-                <p className="text-[11.5px] text-[var(--ink-subtle)]">{item.sub}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Quiet honest demo banner */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-[12px] text-[var(--ink-muted)]">
-            <p>
-              Sample enquiries shown below are demo entries stored in your browser. New buyer
-              requests you send appear instantly under the matching post.
-            </p>
-            {isPreviewMode && (
-              <button
-                type="button"
-                onClick={loginDemoSeller}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-medium text-[var(--primary)] hover:underline"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                <span>Sign in as Demo Seller</span>
-              </button>
-            )}
+          {/* Quiet utility links */}
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-[12.5px] font-medium text-[var(--ink-subtle)]">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={allSellerInquiries.length === 0}
+              className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--ink)] disabled:opacity-40"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Export CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowBlocked((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--ink)]"
+            >
+              <Ban className="h-3.5 w-3.5" />
+              <span>Blocked ({blockedBuyers.length})</span>
+            </button>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         {/* Blocked buyers drawer */}
         {showBlocked && (
-          <section className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--band)] p-4">
+          <section className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[var(--ink)]">Blocked buyers</h2>
-              <button type="button" onClick={() => setShowBlocked(false)} className="cursor-pointer text-xs text-[var(--ink-subtle)] hover:text-[var(--ink)]">
+              <button
+                type="button"
+                onClick={() => setShowBlocked(false)}
+                className="cursor-pointer text-xs text-[var(--ink-subtle)] hover:text-[var(--ink)]"
+              >
                 Close
               </button>
             </div>
             {blockedBuyers.length === 0 ? (
-              <p className="mt-2 text-xs text-[var(--ink-subtle)]">No blocked buyers. Use “Block” on any spam enquiry to hide it.</p>
+              <p className="mt-2 text-[13px] text-[var(--ink-subtle)]">
+                No blocked buyers yet. Use “Block” on any spam enquiry to hide it.
+              </p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-2">
                 {blockedBuyers.map((key) => (
-                  <span key={key} className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--ink)]">
+                  <span
+                    key={key}
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--band)] px-3 py-1 text-xs text-[var(--ink)]"
+                  >
                     <span>{key}</span>
                     <button
                       type="button"
@@ -442,16 +467,18 @@ export const SellerDashboardPage: React.FC = () => {
           </section>
         )}
 
-        {/* Seller posts — each with ultra-readable enquiry list below */}
-        <div className="space-y-8">
+        {/* Clean, airy listing cards */}
+        <div className="space-y-5">
           {sellerPlots.length === 0 ? (
-            <div className="rounded-2xl bg-[var(--band)] p-14 text-center">
-              <p className="text-base font-semibold text-[var(--ink)]">No listings yet</p>
-              <p className="mt-1 text-sm text-[var(--ink-subtle)]">Post your first plot free to receive buyer enquiries.</p>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+              <p className="text-lg font-semibold text-[var(--ink)]">No listings yet</p>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-subtle)]">
+                Post your first plot free to receive buyer offers and visits.
+              </p>
               <button
                 type="button"
                 onClick={() => navigate('post')}
-                className="mt-5 cursor-pointer rounded-full bg-[var(--ink)] px-5 py-2.5 text-xs font-medium text-[var(--bg)]"
+                className="mt-6 h-10 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13px] font-semibold text-[var(--primary-ink)]"
               >
                 Post a Plot Free
               </button>
@@ -468,17 +495,21 @@ export const SellerDashboardPage: React.FC = () => {
               const numReqCount = allLeads.filter((l) => l.requestedNumber).length;
               const pendingCount = allLeads.filter((l) => l.sellerStatus === 'Pending').length;
               const freshness = getFreshness(plot.lastConfirmedAt);
-              const isOpen = !collapsedIds[plot.id];
+              const isOpen = !!expandedIds[plot.id];
+              const menuOpen = openMenuId === plot.id;
 
               return (
-                <article key={plot.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-                  {/* Listing header */}
-                  <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-                    <div className="flex min-w-0 gap-4">
+                <article
+                  key={plot.id}
+                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-shadow hover:shadow-[0_6px_24px_-16px_rgba(20,25,22,0.16)]"
+                >
+                  {/* Clean summary row */}
+                  <div className="p-5 sm:p-6">
+                    <div className="flex gap-4 sm:gap-5">
                       <button
                         type="button"
                         onClick={() => navigate('plot', plot.id)}
-                        className="h-20 w-24 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-[var(--surface-alt)] sm:h-22 sm:w-28"
+                        className="h-20 w-24 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-[var(--surface-alt)] sm:h-24 sm:w-32"
                       >
                         {thumbErrors[plot.id] ? (
                           <div className="flex h-full w-full items-center justify-center text-[var(--primary)]">
@@ -494,96 +525,151 @@ export const SellerDashboardPage: React.FC = () => {
                         )}
                       </button>
 
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[var(--ink-subtle)]">
-                          <span className={`font-semibold ${plot.status === 'Active' ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}>
-                            {plot.status}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              plot.status === 'Sold'
+                                ? 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
+                                : plot.inquiriesPaused
+                                  ? 'bg-amber-500/12 text-[var(--warn-ink)]'
+                                  : 'bg-[var(--primary-soft)] text-[var(--primary)]'
+                            }`}
+                          >
+                            {plot.status === 'Sold'
+                              ? 'Sold'
+                              : plot.inquiriesPaused
+                                ? 'Paused'
+                                : 'Active'}
                           </span>
-                          {plot.inquiriesPaused && (
-                            <span className="text-[var(--warn-ink)] font-medium">· Enquiries paused</span>
-                          )}
-                          <span>· {freshness.label}</span>
+                          <span className="text-[12px] text-[var(--ink-subtle)]">{freshness.label}</span>
                         </div>
+
                         <button
                           type="button"
                           onClick={() => navigate('plot', plot.id)}
-                          className="mt-0.5 line-clamp-2 cursor-pointer text-left text-[17px] font-semibold leading-snug text-[var(--ink)] hover:underline"
+                          className="mt-1.5 line-clamp-2 cursor-pointer text-left text-[16px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--primary)] sm:text-[17px]"
                         >
                           {plot.title}
                         </button>
-                        <p className="mt-0.5 text-[13px] text-[var(--ink-subtle)]">
-                          {plot.locality}, {plot.city} · {plot.surveyPlotNo}
+
+                        <p className="mt-1 truncate text-[13.5px] text-[var(--ink-subtle)]">
+                          {plot.locality}, {plot.city}
                         </p>
-                        <p className="tabular mt-1.5 text-[14px] font-semibold text-[var(--ink)]">
-                          {formatInrCompact(plot.priceInr)}
-                          <span className="ml-2 text-[12.5px] font-normal text-[var(--ink-subtle)]">
-                            {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)} · {formatArea(plot.areaSqFt, displayUnit)}
+
+                        <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                          <span className="tabular text-[19px] font-bold text-[var(--ink)]">
+                            {formatInrCompact(plot.priceInr)}
                           </span>
-                        </p>
+                          <span className="tabular text-[13px] text-[var(--ink-subtle)]">
+                            {formatArea(plot.areaSqFt, displayUnit)} · {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Clean quiet post actions */}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-medium text-[var(--ink-muted)] sm:shrink-0 sm:justify-end">
+                    {/* Simple, uncluttered card footer */}
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
                       <button
                         type="button"
-                        onClick={() => setEditingPlot(plot)}
-                        className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--ink)]"
+                        onClick={() => toggleExpand(plot.id)}
+                        className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors ${
+                          isOpen
+                            ? 'bg-[var(--ink)] text-[var(--bg)]'
+                            : 'bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-ink)]'
+                        }`}
                       >
-                        <Edit3 className="h-3.5 w-3.5" /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => refreshListingFreshness(plot.id)}
-                        className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--ink)]"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" /> Refresh
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => togglePauseInquiries(plot.id)}
-                        className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--ink)]"
-                      >
-                        {plot.inquiriesPaused ? <PlayCircle className="h-3.5 w-3.5" /> : <PauseCircle className="h-3.5 w-3.5" />}
-                        {plot.inquiriesPaused ? 'Resume' : 'Pause'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleSoldStatus(plot.id)}
-                        className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--ink)]"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {plot.status === 'Sold' ? 'Re-open' : 'Sold'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteListing(plot.id)}
-                        aria-label={`Delete ${plot.title}`}
-                        className="inline-flex cursor-pointer items-center text-[var(--danger-ink)] hover:opacity-75"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* READABLE ENQUIRY LIST BELOW THIS POST */}
-                  <div className="border-t border-[var(--border)] bg-[var(--band)]/65">
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
-                      <button
-                        type="button"
-                        onClick={() => toggleCollapse(plot.id)}
-                        className="inline-flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-[var(--ink)]"
-                      >
-                        <span>Enquiries ({allLeads.length})</span>
+                        <span>
+                          {isOpen ? 'Hide' : 'View'} enquiries ({allLeads.length})
+                        </span>
+                        {!isOpen && numReqCount > 0 && (
+                          <span className="rounded-full bg-[var(--surface)]/85 px-1.5 py-0.5 text-[11px] font-semibold text-[var(--primary)]">
+                            {numReqCount} phone
+                          </span>
+                        )}
                         {isOpen ? (
-                          <ChevronUp className="h-4 w-4 text-[var(--ink-subtle)]" />
+                          <ChevronUp className="h-4 w-4" />
                         ) : (
-                          <ChevronDown className="h-4 w-4 text-[var(--ink-subtle)]" />
+                          <ChevronDown className="h-4 w-4" />
                         )}
                       </button>
 
-                      {isOpen && allLeads.length > 0 && (
-                        <div className="flex items-center gap-4 text-[12.5px]">
+                      <div className="relative flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setEditingPlot(plot)}
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleSoldStatus(plot.id)}
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>{plot.status === 'Sold' ? 'Re-open' : 'Sold'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenuId(menuOpen ? null : plot.id)}
+                          aria-label="More listing actions"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--ink-subtle)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+
+                        {menuOpen && (
+                          <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                refreshListingFreshness(plot.id);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                            >
+                              <RefreshCw className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+                              <span>Confirm fresh</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                togglePauseInquiries(plot.id);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                            >
+                              {plot.inquiriesPaused ? (
+                                <PlayCircle className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+                              ) : (
+                                <PauseCircle className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+                              )}
+                              <span>{plot.inquiriesPaused ? 'Resume enquiries' : 'Pause enquiries'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteListing(plot.id);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--danger-ink)] hover:bg-[var(--danger-bg)]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Delete listing</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* EXPANDED ENQUIRY LIST — separate calm cards, effortless to read */}
+                  {isOpen && (
+                    <div className="border-t border-[var(--border)] bg-[var(--band)] p-4 sm:p-6">
+                      {allLeads.length > 0 && (
+                        <div className="mb-4 flex flex-wrap items-center gap-2">
                           {[
                             { id: 'all' as const, label: `All (${allLeads.length})` },
                             { id: 'pending' as const, label: `New (${pendingCount})` },
@@ -593,10 +679,10 @@ export const SellerDashboardPage: React.FC = () => {
                               key={f.id}
                               type="button"
                               onClick={() => setFilterByPlot((prev) => ({ ...prev, [plot.id]: f.id }))}
-                              className={`cursor-pointer pb-0.5 transition-colors ${
+                              className={`h-8 cursor-pointer rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
                                 activeFilter === f.id
-                                  ? 'border-b-[1.5px] border-[var(--ink)] font-semibold text-[var(--ink)]'
-                                  : 'text-[var(--ink-subtle)] hover:text-[var(--ink)]'
+                                  ? 'bg-[var(--ink)] text-[var(--bg)]'
+                                  : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                               }`}
                             >
                               {f.label}
@@ -604,151 +690,170 @@ export const SellerDashboardPage: React.FC = () => {
                           ))}
                         </div>
                       )}
-                    </div>
 
-                    {isOpen && (
-                      <div className="border-t border-[var(--border)] bg-[var(--surface)]">
-                        {leads.length === 0 ? (
-                          <p className="px-6 py-8 text-center text-[13.5px] text-[var(--ink-subtle)]">
-                            {allLeads.length === 0
-                              ? 'No enquiries received for this plot yet.'
-                              : 'No enquiries match this filter.'}
-                          </p>
-                        ) : (
-                          <ul className="divide-y divide-[var(--border)]">
-                            {leads.map((lead) => {
-                              const status = STATUS_META[lead.sellerStatus];
-                              const diff = lead.offerAmountInr ? lead.offerAmountInr - plot.priceInr : null;
-                              const buyerKey = (lead.buyerEmail || lead.buyerName).toLowerCase();
+                      {leads.length === 0 ? (
+                        <div className="rounded-xl bg-[var(--surface)] px-5 py-10 text-center text-[14px] text-[var(--ink-subtle)]">
+                          {allLeads.length === 0
+                            ? 'No enquiries received for this plot yet.'
+                            : 'No enquiries match this filter.'}
+                        </div>
+                      ) : (
+                        <div className="space-y-3.5">
+                          {leads.map((lead) => {
+                            const status = STATUS_META[lead.sellerStatus];
+                            const diff = lead.offerAmountInr ? lead.offerAmountInr - plot.priceInr : null;
+                            const buyerKey = (lead.buyerEmail || lead.buyerName).toLowerCase();
+                            const showContact = !!revealedContactIds[lead.id];
 
-                              return (
-                                <li key={lead.id} className="px-5 py-5 sm:px-6">
-                                  {/* Line 1: Buyer Name + Status on left, Offer Amount clearly on right */}
-                                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-                                    <div>
-                                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                                        <span className="text-[16px] font-semibold text-[var(--ink)]">
-                                          {lead.buyerName}
-                                        </span>
-                                        <span className="text-[13px] text-[var(--ink-subtle)]">
-                                          {lead.buyerCity || 'India'}
-                                        </span>
-                                        <span className={`inline-flex items-center gap-1.5 text-[12.5px] font-medium ${status.text}`}>
-                                          <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
-                                          {status.label}
-                                        </span>
-                                      </div>
-                                    </div>
-
-                                    <div className="sm:text-right">
-                                      {lead.offerAmountInr ? (
-                                        <p className="tabular text-[18px] font-semibold text-[var(--ink)]">
-                                          {formatInrCompact(lead.offerAmountInr)}
-                                          <span className="ml-1.5 text-[12px] font-normal text-[var(--ink-subtle)]">
-                                            {diff === 0
-                                              ? 'at asking price'
-                                              : diff !== null && diff > 0
-                                                ? `${formatInrCompact(diff)} above ask`
-                                                : `${formatInrCompact(Math.abs(diff ?? 0))} below ask`}
-                                          </span>
-                                        </p>
-                                      ) : (
-                                        <p className="text-[13px] text-[var(--ink-subtle)]">No offer amount</p>
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  {/* Line 2: Plain-English contact & request details */}
-                                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[var(--ink-muted)]">
-                                    {lead.requestedNumber && (
-                                      <span className="inline-flex items-center gap-1 font-medium text-[var(--primary)]">
-                                        <Phone className="h-3.5 w-3.5" />
-                                        Requested your phone number
+                            return (
+                              <div
+                                key={lead.id}
+                                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+                              >
+                                {/* Row 1: Buyer name + Offer amount */}
+                                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                                  <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <h3 className="text-[16.5px] font-bold text-[var(--ink)]">
+                                        {lead.buyerName}
+                                      </h3>
+                                      <span
+                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${status.bg} ${status.text}`}
+                                      >
+                                        {status.label}
                                       </span>
-                                    )}
-                                    <span>Visit: {lead.preferredSlot}</span>
-                                    {lead.buyerEmail && <span>{lead.buyerEmail}</span>}
-                                    {lead.buyerPhoneMasked && (
-                                      <span className="tabular">{lead.buyerPhoneMasked}</span>
-                                    )}
-                                    <span className="text-[var(--ink-subtle)]">
+                                    </div>
+                                    <p className="mt-0.5 text-[13px] text-[var(--ink-subtle)]">
+                                      {lead.buyerCity || 'India'} ·{' '}
                                       {new Date(lead.createdAt).toLocaleDateString('en-IN', {
                                         day: 'numeric',
                                         month: 'short',
                                       })}
-                                    </span>
+                                    </p>
                                   </div>
 
-                                  {/* Line 3: Full readable buyer message */}
-                                  <p className="mt-3 max-w-3xl text-[14px] leading-relaxed text-[var(--ink)]">
-                                    {lead.message}
-                                  </p>
-
-                                  {lead.sellerNote && (
-                                    <p className="mt-2 text-[12.5px] text-[var(--ink-subtle)]">
-                                      Note: {lead.sellerNote}
-                                    </p>
-                                  )}
-
-                                  {/* Line 4: Clean, uncluttered action row */}
-                                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      {lead.requestedNumber && lead.sellerStatus !== 'Number Shared' ? (
-                                        <button
-                                          type="button"
-                                          onClick={() => respondToInquiry(lead.id, 'Number Shared')}
-                                          className="h-9 cursor-pointer rounded-full bg-[var(--primary)] px-4 text-[12.5px] font-medium text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
-                                        >
-                                          Share number
-                                        </button>
-                                      ) : lead.sellerStatus === 'Pending' ? (
-                                        <button
-                                          type="button"
-                                          onClick={() => respondToInquiry(lead.id, 'Approved')}
-                                          className="h-9 cursor-pointer rounded-full bg-[var(--ink)] px-4 text-[12.5px] font-medium text-[var(--bg)] hover:opacity-85"
-                                        >
-                                          Approve
-                                        </button>
-                                      ) : null}
-
-                                      {lead.sellerStatus !== 'Declined' && (
-                                        <button
-                                          type="button"
-                                          onClick={() => respondToInquiry(lead.id, 'Declined')}
-                                          className="h-9 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-                                        >
-                                          Decline
-                                        </button>
-                                      )}
+                                  {lead.offerAmountInr ? (
+                                    <div className="sm:text-right">
+                                      <p className="tabular text-[20px] font-bold text-[var(--ink)]">
+                                        {formatInrCompact(lead.offerAmountInr)}
+                                      </p>
+                                      <p className="text-[12px] font-medium text-[var(--ink-subtle)]">
+                                        {diff === 0
+                                          ? 'At ask price'
+                                          : diff !== null && diff > 0
+                                            ? `+${formatInrCompact(diff)} above ask`
+                                            : `−${formatInrCompact(Math.abs(diff ?? 0))} below ask`}
+                                      </p>
                                     </div>
+                                  ) : (
+                                    <span className="text-[13px] text-[var(--ink-subtle)]">
+                                      General enquiry
+                                    </span>
+                                  )}
+                                </div>
 
-                                    <div className="flex items-center gap-4 text-[12.5px] font-medium text-[var(--ink-subtle)]">
-                                      {lead.sellerStatus !== 'Contacted' && (
-                                        <button
-                                          type="button"
-                                          onClick={() => respondToInquiry(lead.id, 'Contacted')}
-                                          className="cursor-pointer hover:text-[var(--ink)]"
-                                        >
-                                          Mark contacted
-                                        </button>
-                                      )}
+                                {/* Row 2: Calm key facts */}
+                                <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]">
+                                  {lead.requestedNumber && (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 font-semibold text-[var(--primary)]">
+                                      <Phone className="h-3.5 w-3.5" />
+                                      <span>Requested your number</span>
+                                    </span>
+                                  )}
+                                  <span className="rounded-full bg-[var(--band)] px-3 py-1 text-[var(--ink-muted)]">
+                                    Visit: {lead.preferredSlot}
+                                  </span>
+                                </div>
+
+                                {/* Row 3: Comfortable message */}
+                                <p className="mt-3.5 text-[14.5px] leading-[1.6] text-[var(--ink)]">
+                                  {lead.message}
+                                </p>
+
+                                {/* Optional contact reveal keeps default view clean */}
+                                {showContact && (lead.buyerEmail || lead.buyerPhoneMasked) && (
+                                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl bg-[var(--band)] px-3.5 py-2.5 text-[13px] text-[var(--ink-muted)]">
+                                    {lead.buyerEmail && <span>{lead.buyerEmail}</span>}
+                                    {lead.buyerPhoneMasked && (
+                                      <span className="tabular font-medium text-[var(--ink)]">
+                                        {lead.buyerPhoneMasked}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Row 4: Clean actions */}
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    {lead.requestedNumber && lead.sellerStatus !== 'Number Shared' ? (
                                       <button
                                         type="button"
-                                        onClick={() => blockBuyer(buyerKey)}
-                                        className="cursor-pointer hover:text-[var(--danger-ink)]"
+                                        onClick={() => respondToInquiry(lead.id, 'Number Shared')}
+                                        className="h-9 cursor-pointer rounded-full bg-[var(--primary)] px-4 text-[13px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
                                       >
-                                        Block
+                                        Share number
                                       </button>
-                                    </div>
+                                    ) : lead.sellerStatus === 'Pending' ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => respondToInquiry(lead.id, 'Approved')}
+                                        className="h-9 cursor-pointer rounded-full bg-[var(--ink)] px-4 text-[13px] font-semibold text-[var(--bg)] hover:opacity-85"
+                                      >
+                                        Approve
+                                      </button>
+                                    ) : null}
+
+                                    {lead.sellerStatus !== 'Declined' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => respondToInquiry(lead.id, 'Declined')}
+                                        className="h-9 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                                      >
+                                        Decline
+                                      </button>
+                                    )}
                                   </div>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </div>
-                    )}
-                  </div>
+
+                                  <div className="flex items-center gap-4 text-[12.5px] font-medium text-[var(--ink-subtle)]">
+                                    {(lead.buyerEmail || lead.buyerPhoneMasked) && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setRevealedContactIds((prev) => ({
+                                            ...prev,
+                                            [lead.id]: !prev[lead.id],
+                                          }))
+                                        }
+                                        className="cursor-pointer hover:text-[var(--ink)]"
+                                      >
+                                        {showContact ? 'Hide contact' : 'Contact'}
+                                      </button>
+                                    )}
+                                    {lead.sellerStatus !== 'Contacted' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => respondToInquiry(lead.id, 'Contacted')}
+                                        className="cursor-pointer hover:text-[var(--ink)]"
+                                      >
+                                        Mark contacted
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => blockBuyer(buyerKey)}
+                                      className="cursor-pointer hover:text-[var(--danger-ink)]"
+                                    >
+                                      Block
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </article>
               );
             })

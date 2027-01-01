@@ -318,7 +318,7 @@ export const PlotsPage: React.FC = () => {
             aria-label="Unit selector"
             value={displayUnit}
             onChange={(e) => setDisplayUnit(e.target.value as AreaUnit)}
-            className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] xl:hidden"
+            className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
           >
             {ALL_UNITS.map((u) => (
               <option key={u} value={u}>

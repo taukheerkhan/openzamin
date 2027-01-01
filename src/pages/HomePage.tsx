@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import {
-  ArrowRight,
   Bell,
   Bookmark,
   Building2,
-  Check,
   ChevronDown,
   CornerUpRight,
   Factory,
@@ -86,7 +84,7 @@ export const HomePage: React.FC = () => {
     {
       id: 'land-types',
       title: 'Land Types',
-      subtitle: 'Pick a plot type to open matching listings',
+      subtitle: 'Pick a plot type to explore matching listings',
       tiles: [
         { id: 'home-cat-residential', label: 'Residential', hint: 'Home sites', icon: Home, onClick: () => openCategory('Residential') },
         { id: 'home-cat-farmland', label: 'Farmland', hint: 'Agri land', icon: Sprout, onClick: () => openCategory('Farmland') },
@@ -109,30 +107,35 @@ export const HomePage: React.FC = () => {
         { id: 'qf-under1cr', label: 'Under ₹1 Cr', hint: 'Mid range', icon: IndianRupee, onClick: () => openPlots({ maxPriceInr: 10_000_000 }) },
       ],
     },
-    {
-      id: 'manage',
-      title: 'Post & Manage',
-      subtitle: 'Publish free, track shortlists & stay safe',
-      tiles: [
-        { id: 'pm-post', label: 'Post a Plot', hint: 'List free', icon: Plus, onClick: () => navigate('post') },
-        { id: 'pm-saved', label: 'Saved Plots', hint: 'Shortlist', icon: Bookmark, onClick: () => navigate('buyer') },
-        { id: 'pm-seller', label: 'My Listings', hint: 'Enquiries', icon: Building2, onClick: () => navigate('seller') },
-        { id: 'pm-alerts', label: 'Search Alerts', hint: 'Track criteria', icon: Bell, onClick: () => navigate('buyer') },
-        { id: 'pm-safety', label: 'Safety Guide', hint: 'Pre-token', icon: ShieldCheck, onClick: () => navigate('legal') },
-      ],
-    },
+    // Show listing & post management ONLY after the user logs in
+    ...(currentUser
+      ? [
+          {
+            id: 'manage',
+            title: 'Your Account',
+            subtitle: 'Manage your listings, saved plots & alerts',
+            tiles: [
+              { id: 'pm-seller', label: 'My Listings', hint: 'Enquiries', icon: Building2, onClick: () => navigate('seller') },
+              { id: 'pm-post', label: 'Post a Plot', hint: 'List free', icon: Plus, onClick: () => navigate('post') },
+              { id: 'pm-saved', label: 'Saved Plots', hint: 'Shortlist', icon: Bookmark, onClick: () => navigate('buyer') },
+              { id: 'pm-alerts', label: 'Search Alerts', hint: 'Track criteria', icon: Bell, onClick: () => navigate('buyer') },
+              { id: 'pm-safety', label: 'Safety Guide', hint: 'Pre-token', icon: ShieldCheck, onClick: () => navigate('legal') },
+            ],
+          } satisfies CategoryGroup,
+        ]
+      : []),
   ];
 
   return (
     <main className="w-full bg-[var(--band)] pb-16">
       {/* HERO BAND: Generous calm headline + elevated pill search + popular cities */}
-      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-10 pt-9 sm:pb-14 sm:pt-14">
+      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-10 pt-8 sm:pb-14 sm:pt-14">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] sm:text-[48px]">
             Direct plots &amp; land across India.
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--ink-subtle)] sm:text-[17px]">
-            Every state and union territory. Clear land specs, zero broker spam, and private owner contact.
+            All 28 states &amp; 8 union territories. Clear specs, zero broker spam, and private owner contact.
           </p>
 
           {/* Elevated pill search bar covering all 28 States + 8 UTs */}
@@ -201,7 +204,7 @@ export const HomePage: React.FC = () => {
           </form>
 
           {/* Popular city quick chips */}
-          <div className="no-scrollbar mx-auto mt-6 flex max-w-3xl items-center justify-start gap-2 overflow-x-auto pb-1 sm:justify-center sm:flex-wrap">
+          <div className="no-scrollbar mx-auto mt-6 flex max-w-3xl items-center justify-start gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center">
             {POPULAR_CITIES.map((item) => (
               <button
                 key={item.city}
@@ -217,13 +220,13 @@ export const HomePage: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-5xl space-y-5 px-4 pt-7 sm:space-y-6 sm:px-6 sm:pt-9 lg:px-8">
-        {/* PERSONALIZED AFTER-LOGIN BAR vs CLEAR BEFORE-LOGIN BUYER/SELLER GUIDE */}
-        {currentUser ? (
+        {/* Welcome strip shown ONLY after login */}
+        {currentUser && (
           <section className="rounded-2xl border border-[var(--primary)]/25 bg-[var(--primary-soft)] p-5 sm:p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--primary)]">
-                  Signed in · {currentUser.role === 'both' ? 'Buyer & Seller' : currentUser.role}
+                  Signed in
                 </p>
                 <h2 className="mt-0.5 text-[20px] font-bold tracking-[-0.015em] text-[var(--ink)]">
                   Welcome back, {currentUser.name.split(' ')[0]}
@@ -231,129 +234,29 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {(currentUser.role === 'buyer' || currentUser.role === 'both') && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => navigate('buyer')}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
-                    >
-                      <Bookmark className="h-3.5 w-3.5 text-[var(--primary)]" />
-                      <span>Shortlist &amp; Offers</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('plots')}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
-                    >
-                      <span>Browse Plots</span>
-                    </button>
-                  </>
-                )}
-                {(currentUser.role === 'seller' || currentUser.role === 'both') && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => navigate('seller')}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[12.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
-                    >
-                      <Building2 className="h-3.5 w-3.5" />
-                      <span>My Listings &amp; Enquiries</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('post')}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Post Plot</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-        ) : (
-          <section
-            aria-label="Buyer and seller account overview"
-            className="grid grid-cols-1 gap-4 md:grid-cols-2"
-          >
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--primary)]">
-                  For Buyers
-                </p>
-                <h2 className="mt-1 text-[18px] font-bold text-[var(--ink)]">
-                  Browse freely. Sign in to save &amp; offer.
-                </h2>
-                <ul className="mt-3 space-y-1.5 text-[13.5px] text-[var(--ink-muted)]">
-                  {[
-                    'Shortlist plots with your own private notes',
-                    'Track pre-token checklist & search alerts',
-                    'Request visits & share offers with phone privacy',
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => navigate('plots')}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[12.5px] font-semibold text-[var(--bg)] hover:opacity-85"
+                  onClick={() => navigate('seller')}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[12.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
                 >
-                  <span>Explore Plots</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <Building2 className="h-3.5 w-3.5" />
+                  <span>My Listings</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('login')}
-                  className="cursor-pointer text-[13px] font-semibold text-[var(--primary)] hover:underline"
-                >
-                  Login to save
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--primary)]">
-                  For Sellers
-                </p>
-                <h2 className="mt-1 text-[18px] font-bold text-[var(--ink)]">
-                  Post free. Control who sees your number.
-                </h2>
-                <ul className="mt-3 space-y-1.5 text-[13.5px] text-[var(--ink-muted)]">
-                  {[
-                    'List residential, farm, commercial or industrial land',
-                    'Read every offer & phone request under your post',
-                    'Pause enquiries, mark sold, or block spam buyers',
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => navigate('post')}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[12.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Post Plot Free</span>
+                  <span>Post Plot</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate('login')}
-                  className="cursor-pointer text-[13px] font-semibold text-[var(--primary)] hover:underline"
+                  onClick={() => navigate('buyer')}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
                 >
-                  Seller login
+                  <Bookmark className="h-3.5 w-3.5 text-[var(--primary)]" />
+                  <span>Saved</span>
                 </button>
               </div>
             </div>

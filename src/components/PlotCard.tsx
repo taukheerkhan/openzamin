@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  Clock,
   Flag,
   Heart,
   MapPin,
@@ -109,20 +108,13 @@ export const PlotCard: React.FC<PlotCardProps> = ({
           <Heart className={`h-4 w-4 ${saved ? 'fill-rose-600 text-rose-600' : ''}`} />
         </button>
 
-        {/* Only show alert bar if outlier or stale */}
-        {(outlier?.flag === 'low' || freshness.isStale) && plot.status === 'Active' && (
+        {/* Show photo warning only for unusually low price outlier */}
+        {outlier?.flag === 'low' && plot.status === 'Active' && (
           <div className="pointer-events-none absolute inset-x-3 bottom-3">
-            {outlier?.flag === 'low' ? (
-              <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[#422006] px-2.5 py-1 text-[11px] font-medium text-amber-100">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-                <span className="truncate">Below local median — verify docs</span>
-              </div>
-            ) : (
-              <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[#1d1d1f] px-2.5 py-1 text-[11px] font-medium text-neutral-100">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-                <span className="truncate">{freshness.label}</span>
-              </div>
-            )}
+            <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[#422006] px-2.5 py-1 text-[11px] font-medium text-amber-100">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+              <span className="truncate">Below local median — verify docs</span>
+            </div>
           </div>
         )}
       </div>
@@ -144,35 +136,36 @@ export const PlotCard: React.FC<PlotCardProps> = ({
                 <span className="text-[12px] font-medium text-[var(--ink-subtle)]">Neg.</span>
               )}
             </div>
-            <span className="tabular text-[13px] font-semibold text-[var(--primary)]">
+            <span className="tabular text-[13.5px] font-semibold text-[var(--primary)]">
               {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
             </span>
           </div>
 
           {/* Clear readable headline */}
-          <h3 className="mt-2 line-clamp-2 text-[15.5px] leading-[1.38] font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--primary)]">
+          <h3 className="mt-2.5 line-clamp-2 text-[16px] leading-[1.38] font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--primary)]">
             {plot.title}
           </h3>
 
           {/* Single clean location line */}
           <p className="mt-1.5 truncate text-[13.5px] text-[var(--ink-subtle)]">
-            {plot.locality}, {plot.city}, {plot.state}
+            {plot.locality}, {plot.city}
           </p>
 
           {/* One calm dot-separated spec line — zero icon soup */}
-          <p className="tabular mt-3 text-[13px] font-medium text-[var(--ink-muted)]">
+          <p className="tabular mt-3 text-[13.5px] font-medium text-[var(--ink-muted)]">
             {formatArea(plot.areaSqFt, displayUnit)} · {plot.roadWidthFt} ft road · {plot.facing}
             {plot.cornerPlot ? ' · Corner' : ''}
           </p>
         </button>
 
         {/* Quiet minimal footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-[var(--border)] pt-3.5 mt-4 text-[12px]">
-          <span
-            className={freshness.tone === 'stale' ? 'font-medium text-[var(--warn-ink)]' : 'text-[var(--ink-subtle)]'}
-          >
-            {freshness.label}
-          </span>
+        <div className="mt-auto pt-4">
+          <div className="flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-[12px]">
+            <span
+              className={freshness.tone === 'stale' ? 'font-medium text-[var(--warn-ink)]' : 'text-[var(--ink-subtle)]'}
+            >
+              {freshness.label}
+            </span>
 
           <div className="flex items-center gap-1.5">
             <button
@@ -197,6 +190,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             >
               <Flag className="h-3.5 w-3.5" />
             </button>
+          </div>
           </div>
         </div>
       </div>

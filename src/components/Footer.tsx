@@ -3,10 +3,10 @@ import { useOpenZamin } from '../context/OpenZaminContext';
 import { Logo } from './Logo';
 
 export const Footer: React.FC = () => {
-  const { navigate } = useOpenZamin();
+  const { currentUser, navigate } = useOpenZamin();
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--band)] pb-20 md:pb-0">
+    <footer className="border-t border-[var(--border)] bg-[var(--band)] pb-24">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-sm">
@@ -22,12 +22,12 @@ export const Footer: React.FC = () => {
             <ul className="mt-3 space-y-2.5 text-[var(--ink-subtle)]">
               <li>
                 <button type="button" onClick={() => navigate('plots')} className="cursor-pointer hover:text-[var(--ink)]">
-                  All Plots
+                  Explore Plots
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => navigate('post')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Post a Plot Free
+                <button type="button" onClick={() => navigate('buyer')} className="cursor-pointer hover:text-[var(--ink)]">
+                  Saved Plots &amp; Alerts
                 </button>
               </li>
             </ul>
@@ -36,21 +36,26 @@ export const Footer: React.FC = () => {
           <div className="text-[12.5px]">
             <h3 className="font-semibold text-[var(--ink)]">Account</h3>
             <ul className="mt-3 space-y-2.5 text-[var(--ink-subtle)]">
-              <li>
-                <button type="button" onClick={() => navigate('buyer')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Saved Plots &amp; Alerts
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => navigate('seller')} className="cursor-pointer hover:text-[var(--ink)]">
-                  My Listings &amp; Enquiries
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => navigate('login')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Sign In
-                </button>
-              </li>
+              {currentUser ? (
+                <>
+                  <li>
+                    <button type="button" onClick={() => navigate('seller')} className="cursor-pointer hover:text-[var(--ink)]">
+                      My Listings &amp; Enquiries
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => navigate('post')} className="cursor-pointer hover:text-[var(--ink)]">
+                      Post a Plot Free
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <li>
+                  <button type="button" onClick={() => navigate('login')} className="cursor-pointer hover:text-[var(--ink)]">
+                    Login / Sign Up
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
