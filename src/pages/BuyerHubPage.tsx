@@ -229,7 +229,7 @@ export const BuyerHubPage: React.FC = () => {
               <p className="mt-1 text-xs text-[var(--ink-muted)]">Tap the heart icon on any plot to shortlist and track your due-diligence checklist.</p>
               <button
                 type="button"
-                onClick={() => navigate('home')}
+                onClick={() => navigate('plots')}
                 className="mt-4 cursor-pointer rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-[var(--primary-ink)]"
               >
                 Browse Plots

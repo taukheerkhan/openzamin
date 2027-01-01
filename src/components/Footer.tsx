@@ -6,7 +6,7 @@ export const Footer: React.FC = () => {
   const { navigate } = useOpenZamin();
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--band)]">
+    <footer className="border-t border-[var(--border)] bg-[var(--band)] pb-20 md:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-sm">
@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
             <h3 className="font-semibold text-[var(--ink)]">Explore</h3>
             <ul className="mt-3 space-y-2.5 text-[var(--ink-subtle)]">
               <li>
-                <button type="button" onClick={() => navigate('home')} className="cursor-pointer hover:text-[var(--ink)]">
+                <button type="button" onClick={() => navigate('plots')} className="cursor-pointer hover:text-[var(--ink)]">
                   All Plots
                 </button>
               </li>

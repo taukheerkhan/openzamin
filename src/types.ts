@@ -27,6 +27,7 @@ export type FacingDirection =
 
 export type RouteName =
   | 'home'
+  | 'plots'
   | 'plot'
   | 'post'
   | 'buyer'

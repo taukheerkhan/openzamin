@@ -89,7 +89,7 @@ export const PlotDetailPage: React.FC = () => {
         </p>
         <button
           type="button"
-          onClick={() => navigate('home')}
+          onClick={() => navigate('plots')}
           className="mt-5 cursor-pointer rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--primary-ink)]"
         >
           Back to all plots
@@ -133,7 +133,7 @@ export const PlotDetailPage: React.FC = () => {
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => navigate('home')}
+          onClick={() => navigate('plots')}
           className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
         >
           <ArrowLeft className="h-4 w-4" />

@@ -139,6 +139,7 @@ function loadInitialState(): PersistedState {
 
 function parseHashRoute(): { route: RouteName; plotId: string | null } {
   const hash = window.location.hash.replace(/^#/, '') || '/';
+  if (hash.startsWith('/plots')) return { route: 'plots', plotId: null };
   if (hash.startsWith('/plot/')) {
     const plotId = decodeURIComponent(hash.slice('/plot/'.length).split('?')[0]);
     return { route: 'plot', plotId: plotId || null };
@@ -640,7 +641,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const applySavedSearch = useCallback(
     (alert: SavedSearchAlert) => {
       setFilters({ ...DEFAULT_FILTERS, ...alert.filters });
-      navigate('home');
+      navigate('plots');
       showToast(`Applied alert: ${alert.label}`, 'info');
     },
     [navigate, showToast],

@@ -10,6 +10,7 @@ import { BuyerHubPage } from './pages/BuyerHubPage';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
 import { PlotDetailPage } from './pages/PlotDetailPage';
+import { PlotsPage } from './pages/PlotsPage';
 import { PostPlotPage } from './pages/PostPlotPage';
 import { SellerDashboardPage } from './pages/SellerDashboardPage';
 import { ToolsPage } from './pages/ToolsPage';
@@ -23,7 +24,7 @@ const ToastBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-6 left-1/2 z-[70] -translate-x-1/2"
+      className="pointer-events-none fixed bottom-20 left-1/2 z-[70] -translate-x-1/2 md:bottom-6"
     >
       <div className="animate-modal-rise inline-flex items-center gap-2 rounded-full bg-[#141916] px-4 py-2.5 text-xs font-semibold text-white shadow-xl dark:bg-white dark:text-neutral-900">
         <Icon className="h-4 w-4 shrink-0" />
@@ -41,6 +42,7 @@ const OpenZaminShell: React.FC = () => {
       <Header />
       <div key={route} className="animate-page-in flex-1">
         {route === 'home' && <HomePage />}
+        {route === 'plots' && <PlotsPage />}
         {route === 'plot' && <PlotDetailPage />}
         {route === 'post' && <PostPlotPage />}
         {route === 'buyer' && <BuyerHubPage />}

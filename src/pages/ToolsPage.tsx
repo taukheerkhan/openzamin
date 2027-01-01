@@ -333,7 +333,7 @@ export const ToolsPage: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setFilters((f) => ({ ...f, state: row.state, city: row.city }));
-                        navigate('home');
+                        navigate('plots');
                       }}
                       className="cursor-pointer font-bold text-[var(--primary)] hover:underline"
                     >
