@@ -1,74 +1,52 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowRight,
+  ArrowLeftRight,
+  Bell,
   Bookmark,
+  Building2,
   Calculator,
-  FileCheck2,
-  MapPin,
+  CornerUpRight,
+  Factory,
+  Fence,
+  Home,
+  IndianRupee,
+  Landmark,
+  LayoutGrid,
+  Map as MapIcon,
   Plus,
+  Route,
   Search,
   ShieldCheck,
+  Sprout,
+  Store,
+  Trees,
+  UserCheck,
+  Wallet,
 } from 'lucide-react';
-import coastalImg from '../assets/coastal.jpg';
-import commercialImg from '../assets/commercial.jpg';
-import farmlandImg from '../assets/farmland.jpg';
-import gatedWestImg from '../assets/gated-west.jpg';
-import heroImg from '../assets/hero.jpg';
-import industrialImg from '../assets/industrial.jpg';
-import resSouthImg from '../assets/res-south.jpg';
 import { INDIA_STATES } from '../data/india';
 import { useOpenZamin } from '../context/OpenZaminContext';
-import type { PlotCategory } from '../types';
+import type { FilterState, PlotCategory } from '../types';
 
-const CATEGORY_CARDS: Array<{
-  id: 'All' | PlotCategory;
+interface SubcategoryTile {
+  id: string;
+  label: string;
+  hint: string;
+  icon: typeof Home;
+  badge?: number;
+  onClick: () => void;
+}
+
+interface CategoryGroup {
+  id: string;
   title: string;
-  desc: string;
-  img: string;
-}> = [
-  {
-    id: 'Residential',
-    title: 'Residential',
-    desc: 'Home sites, villa plots & gated layouts',
-    img: resSouthImg,
-  },
-  {
-    id: 'Farmland',
-    title: 'Farmland',
-    desc: 'Agricultural land, orchards & acreage',
-    img: farmlandImg,
-  },
-  {
-    id: 'Farmhouse',
-    title: 'Farmhouse',
-    desc: 'Weekend retreats & NA estate parcels',
-    img: gatedWestImg,
-  },
-  {
-    id: 'Commercial',
-    title: 'Commercial',
-    desc: 'Showroom, clinic & highway corner plots',
-    img: commercialImg,
-  },
-  {
-    id: 'Industrial',
-    title: 'Industrial',
-    desc: 'Warehousing, logistics & freight yards',
-    img: industrialImg,
-  },
-  {
-    id: 'All',
-    title: 'All Plots',
-    desc: 'Browse every open land listing across India',
-    img: heroImg,
-  },
-];
+  subtitle: string;
+  tiles: SubcategoryTile[];
+}
 
 export const HomePage: React.FC = () => {
-  const { listings, setFilters, navigate } = useOpenZamin();
+  const { listings, savedIds, inquiries, setFilters, setViewMode, navigate } = useOpenZamin();
   const [query, setQuery] = useState('');
   const [stateName, setStateName] = useState('All');
-  const [imgErr, setImgErr] = useState<Record<string, boolean>>({});
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: 0 };
@@ -80,49 +58,250 @@ export const HomePage: React.FC = () => {
     return counts;
   }, [listings]);
 
-  const openCategory = (cat: 'All' | PlotCategory) => {
-    setFilters((f) => ({ ...f, category: cat, query: '', state: 'All', city: 'All' }));
+  const pendingEnquiries = useMemo(
+    () => inquiries.filter((i) => i.sellerStatus === 'Pending').length,
+    [inquiries],
+  );
+
+  const openPlots = (patch: Partial<FilterState>, mapMode = false) => {
+    setFilters((prev) => ({
+      ...prev,
+      query: '',
+      state: 'All',
+      city: 'All',
+      category: 'All',
+      sellerRole: 'All',
+      maxPriceInr: null,
+      minAreaSqFt: null,
+      facing: 'All',
+      minRoadFt: null,
+      cornerOnly: false,
+      boundaryOnly: false,
+      excludeStale: false,
+      sort: 'fresh',
+      ...patch,
+    }));
+    setViewMode(mapMode ? 'map' : 'grid');
     navigate('plots');
   };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setFilters((f) => ({
-      ...f,
-      query: query.trim(),
-      state: stateName,
-      city: 'All',
-      category: 'All',
-    }));
-    navigate('plots');
+    openPlots({ query: query.trim(), state: stateName });
   };
 
+  const openCategory = (cat: 'All' | PlotCategory) => openPlots({ category: cat });
+
+  const groups: CategoryGroup[] = [
+    {
+      id: 'land-types',
+      title: 'Land Types',
+      subtitle: 'Pick a plot category to explore listings',
+      tiles: [
+        {
+          id: 'home-cat-residential',
+          label: 'Residential',
+          hint: 'Home sites',
+          icon: Home,
+          badge: categoryCounts.Residential ?? 0,
+          onClick: () => openCategory('Residential'),
+        },
+        {
+          id: 'home-cat-farmland',
+          label: 'Farmland',
+          hint: 'Agri land',
+          icon: Sprout,
+          badge: categoryCounts.Farmland ?? 0,
+          onClick: () => openCategory('Farmland'),
+        },
+        {
+          id: 'home-cat-farmhouse',
+          label: 'Farmhouse',
+          hint: 'Weekend NA',
+          icon: Trees,
+          badge: categoryCounts.Farmhouse ?? 0,
+          onClick: () => openCategory('Farmhouse'),
+        },
+        {
+          id: 'home-cat-commercial',
+          label: 'Commercial',
+          hint: 'Retail & corner',
+          icon: Store,
+          badge: categoryCounts.Commercial ?? 0,
+          onClick: () => openCategory('Commercial'),
+        },
+        {
+          id: 'home-cat-industrial',
+          label: 'Industrial',
+          hint: 'Yard & depot',
+          icon: Factory,
+          badge: categoryCounts.Industrial ?? 0,
+          onClick: () => openCategory('Industrial'),
+        },
+        {
+          id: 'home-cat-all',
+          label: 'All Plots',
+          hint: 'Browse all',
+          icon: LayoutGrid,
+          badge: categoryCounts.All ?? 0,
+          onClick: () => openCategory('All'),
+        },
+      ],
+    },
+    {
+      id: 'quick-filters',
+      title: 'Quick Filters',
+      subtitle: 'Jump straight to what matters',
+      tiles: [
+        {
+          id: 'qf-owners',
+          label: 'Direct Owners',
+          hint: 'Zero broker',
+          icon: UserCheck,
+          onClick: () => openPlots({ sellerRole: 'Direct Owner' }),
+        },
+        {
+          id: 'qf-corner',
+          label: 'Corner Plots',
+          hint: '2+ open sides',
+          icon: CornerUpRight,
+          onClick: () => openPlots({ cornerOnly: true }),
+        },
+        {
+          id: 'qf-walled',
+          label: 'Walled Plots',
+          hint: 'Fenced land',
+          icon: Fence,
+          onClick: () => openPlots({ boundaryOnly: true }),
+        },
+        {
+          id: 'qf-road',
+          label: 'Wide Road',
+          hint: '30 ft+ access',
+          icon: Route,
+          onClick: () => openPlots({ minRoadFt: 30 }),
+        },
+        {
+          id: 'qf-under50',
+          label: 'Under ₹50 L',
+          hint: 'Budget picks',
+          icon: Wallet,
+          onClick: () => openPlots({ maxPriceInr: 5_000_000 }),
+        },
+        {
+          id: 'qf-under1cr',
+          label: 'Under ₹1 Cr',
+          hint: 'Mid range',
+          icon: IndianRupee,
+          onClick: () => openPlots({ maxPriceInr: 10_000_000 }),
+        },
+      ],
+    },
+    {
+      id: 'tools-guides',
+      title: 'Tools & Land Records',
+      subtitle: 'Useful checks before you buy',
+      tiles: [
+        {
+          id: 'tg-map',
+          label: 'Price Map',
+          hint: 'India view',
+          icon: MapIcon,
+          onClick: () => openPlots({}, true),
+        },
+        {
+          id: 'tg-converter',
+          label: 'Unit Converter',
+          hint: 'Gaj & Gunta',
+          icon: ArrowLeftRight,
+          onClick: () => navigate('tools'),
+        },
+        {
+          id: 'tg-duty',
+          label: 'Stamp Duty',
+          hint: 'State est.',
+          icon: Calculator,
+          onClick: () => navigate('tools'),
+        },
+        {
+          id: 'tg-portals',
+          label: 'Govt Portals',
+          hint: '12 states',
+          icon: Landmark,
+          onClick: () => navigate('tools'),
+        },
+        {
+          id: 'tg-safety',
+          label: 'Safety Guide',
+          hint: 'Pre-token',
+          icon: ShieldCheck,
+          onClick: () => navigate('legal'),
+        },
+        {
+          id: 'tg-alerts',
+          label: 'Alerts',
+          hint: 'Saved search',
+          icon: Bell,
+          onClick: () => navigate('buyer'),
+        },
+      ],
+    },
+    {
+      id: 'manage',
+      title: 'Post & Manage',
+      subtitle: 'Your listings and shortlist',
+      tiles: [
+        {
+          id: 'pm-post',
+          label: 'Post a Plot',
+          hint: 'Free listing',
+          icon: Plus,
+          onClick: () => navigate('post'),
+        },
+        {
+          id: 'pm-saved',
+          label: 'Saved Plots',
+          hint: 'Shortlist',
+          icon: Bookmark,
+          badge: savedIds.length || undefined,
+          onClick: () => navigate('buyer'),
+        },
+        {
+          id: 'pm-seller',
+          label: 'My Listings',
+          hint: 'Enquiries',
+          icon: Building2,
+          badge: pendingEnquiries || undefined,
+          onClick: () => navigate('seller'),
+        },
+      ],
+    },
+  ];
+
   return (
-    <main className="w-full">
-      {/* BAND 1: Calm, crystal-clear Hero — zero posts clutter */}
-      <section className="w-full bg-[var(--band)] pb-12 pt-10 sm:pb-16 sm:pt-16">
+    <main className="w-full bg-[var(--band)] pb-14">
+      {/* Compact Header Band: Simple headline + single clean search bar */}
+      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-8 pt-8 sm:pb-10 sm:pt-11">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <h1 className="font-display text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-[54px]">
-            Simple, direct land buying across India.
+          <h1 className="font-display text-[30px] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)] sm:text-[42px]">
+            Plots &amp; land across India.
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--ink-subtle)] sm:text-[18px]">
-            Pick the kind of plot you want to explore. No clutter, no spam calls, and zero
-            brokerage.
+          <p className="mx-auto mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-[var(--ink-subtle)] sm:text-[16px]">
+            Choose a category below to browse listings, tools, or post your plot free.
           </p>
 
-          {/* Clean single search form that opens the Plots tab */}
           <form
             onSubmit={handleSearch}
-            className="mx-auto mt-8 grid max-w-2xl grid-cols-1 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] sm:grid-cols-[1.4fr_1fr_auto] sm:divide-x sm:divide-y-0 sm:rounded-full"
+            className="mx-auto mt-6 grid max-w-2xl grid-cols-1 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] sm:grid-cols-[1.45fr_1fr_auto] sm:divide-x sm:divide-y-0 sm:rounded-full"
           >
-            <div className="flex items-center gap-2.5 px-4 py-2.5">
+            <div className="flex items-center gap-2.5 px-4 py-2">
               <Search className="h-4 w-4 shrink-0 text-[var(--ink-subtle)]" />
               <input
                 id="home-search-input"
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search city, locality, or PIN"
+                placeholder="City, locality, or PIN"
                 className="w-full bg-transparent text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
               />
             </div>
@@ -146,7 +325,7 @@ export const HomePage: React.FC = () => {
             <button
               id="home-search-btn"
               type="submit"
-              className="h-11 cursor-pointer bg-[var(--ink)] px-6 text-[13.5px] font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
+              className="h-11 cursor-pointer bg-[var(--primary)] px-6 text-[13.5px] font-semibold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
             >
               Search
             </button>
@@ -154,204 +333,62 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* BAND 2: Separate Categories — the heart of the Home Page (NO posts below!) */}
-      <section className="w-full bg-[var(--bg)] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
-                Explore by Category
+      {/* Grouped Categories → Small Subcategory Icon Tiles (NO plot posts on Home) */}
+      <div className="mx-auto max-w-5xl space-y-4 px-4 pt-6 sm:space-y-5 sm:px-6 sm:pt-8 lg:px-8">
+        {groups.map((group) => (
+          <section
+            key={group.id}
+            aria-labelledby={`group-${group.id}`}
+            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6"
+          >
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+              <h2
+                id={`group-${group.id}`}
+                className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--ink)] sm:text-[17px]"
+              >
+                {group.title}
               </h2>
-              <p className="mt-1 text-[14.5px] text-[var(--ink-subtle)]">
-                Choose a land type to open matching listings.
-              </p>
+              <p className="text-[12.5px] text-[var(--ink-subtle)]">{group.subtitle}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => openCategory('All')}
-              className="inline-flex cursor-pointer items-center gap-1 self-start text-[13.5px] font-medium text-[var(--primary)] hover:underline sm:self-auto"
-            >
-              <span>View all {categoryCounts.All ?? 0} plots</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {CATEGORY_CARDS.map((cat) => {
-              const count = categoryCounts[cat.id] ?? 0;
-              const src = cat.id === 'Farmhouse' ? coastalImg : cat.img;
-              return (
-                <button
-                  key={cat.id}
-                  id={`home-cat-${cat.id.toLowerCase()}`}
-                  type="button"
-                  onClick={() => openCategory(cat.id)}
-                  className="group apple-card flex cursor-pointer flex-col overflow-hidden rounded-2xl text-left"
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--surface-alt)]">
-                    {imgErr[cat.id] ? (
-                      <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[var(--ink-subtle)]">
-                        <MapPin className="mr-1.5 h-4 w-4 text-[var(--primary)]" />
-                        {cat.title}
-                      </div>
-                    ) : (
-                      <img
-                        src={src}
-                        alt={cat.title}
-                        onError={() => setImgErr((prev) => ({ ...prev, [cat.id]: true }))}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="text-[19px] font-semibold text-[var(--ink)]">
-                          {cat.title}
-                        </h3>
-                        <span className="tabular text-[12.5px] font-medium text-[var(--ink-subtle)]">
-                          {count} {count === 1 ? 'plot' : 'plots'}
+            <div
+              className={`mt-4 grid gap-2 sm:gap-3 ${
+                group.tiles.length <= 3
+                  ? 'grid-cols-3'
+                  : 'grid-cols-3 sm:grid-cols-6'
+              }`}
+            >
+              {group.tiles.map((tile) => {
+                const Icon = tile.icon;
+                return (
+                  <button
+                    key={tile.id}
+                    id={tile.id}
+                    type="button"
+                    onClick={tile.onClick}
+                    className="group flex cursor-pointer flex-col items-center rounded-xl px-2 py-3 text-center transition-colors hover:bg-[var(--surface-alt)]"
+                  >
+                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] transition-transform duration-150 group-hover:scale-105 sm:h-12 sm:w-12">
+                      <Icon className="h-5 w-5" strokeWidth={1.9} />
+                      {tile.badge !== undefined && (
+                        <span className="tabular absolute -top-1.5 -right-1.5 min-w-[19px] rounded-full bg-[var(--ink)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--bg)]">
+                          {tile.badge}
                         </span>
-                      </div>
-                      <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--ink-subtle)]">
-                        {cat.desc}
-                      </p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--primary)] group-hover:underline">
-                      <span>Open {cat.title}</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      )}
                     </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* BAND 3: Quick Actions — Buy vs Sell + Tools */}
-      <section className="w-full border-y border-[var(--border)] bg-[var(--band)] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-              <div>
-                <h2 className="text-[22px] font-semibold tracking-tight text-[var(--ink)]">
-                  Looking to buy land?
-                </h2>
-                <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-[var(--ink-subtle)]">
-                  Browse real plot specs, save your shortlist with a pre-token checklist, and
-                  compare rates without sharing your phone number publicly.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => openCategory('All')}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ink)] px-5 text-[13px] font-medium text-[var(--bg)] hover:opacity-85"
-                >
-                  <span>Browse Plots</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('buyer')}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-                >
-                  <Bookmark className="h-3.5 w-3.5" />
-                  <span>Saved Shortlist</span>
-                </button>
-              </div>
+                    <span className="mt-2 text-[12px] font-semibold leading-tight text-[var(--ink)] sm:text-[12.5px]">
+                      {tile.label}
+                    </span>
+                    <span className="mt-0.5 hidden text-[11px] leading-tight text-[var(--ink-subtle)] sm:block">
+                      {tile.hint}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-              <div>
-                <h2 className="text-[22px] font-semibold tracking-tight text-[var(--ink)]">
-                  Have a plot to sell?
-                </h2>
-                <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-[var(--ink-subtle)]">
-                  Post for free with zero commission. Read every buyer offer and phone-number
-                  request in a clean list right under your listing.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate('post')}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-5 text-[13px] font-medium text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Post a Plot Free</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('seller')}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-                >
-                  <span>My Listings</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BAND 4: Easy 3-step explanation */}
-      <section className="w-full bg-[var(--bg)] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[26px]">
-            How OpenZamin works
-          </h2>
-          <div className="mt-7 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {[
-              {
-                icon: Search,
-                title: '1. Choose your category',
-                desc: 'Start with residential, farmland, farmhouse, commercial, or industrial land — no mixed apartments or noise.',
-              },
-              {
-                icon: FileCheck2,
-                title: '2. Check land details first',
-                desc: 'Every listing shows survey reference, road width, facing, freshness date, and official state portal links.',
-              },
-              {
-                icon: ShieldCheck,
-                title: '3. Deal directly & privately',
-                desc: 'No public phone leaks, no broker resale, and no escrow fees. Buyers and sellers talk only when approved.',
-              },
-            ].map((step) => {
-              const Icon = step.icon;
-              return (
-                <div key={step.title}>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--band)] text-[var(--primary)]">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-3.5 text-[16px] font-semibold text-[var(--ink)]">{step.title}</h3>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ink-subtle)]">
-                    {step.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-7">
-            <div className="flex items-center gap-3">
-              <Calculator className="h-5 w-5 text-[var(--primary)]" />
-              <p className="text-[14px] text-[var(--ink-muted)]">
-                Need to convert gunta, cent, gaj, or bigha, or open your state’s land-record portal?
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('tools')}
-              className="inline-flex cursor-pointer items-center gap-1 text-[13.5px] font-semibold text-[var(--primary)] hover:underline"
-            >
-              <span>Open Tools &amp; Portals</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </section>
+          </section>
+        ))}
+      </div>
     </main>
   );
 };
