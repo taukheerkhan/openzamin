@@ -3,7 +3,9 @@ import {
   AlertTriangle,
   CheckCircle2,
   Flag,
+  IndianRupee,
   Lock,
+  Phone,
   Scale,
   ShieldAlert,
   Trash2,
@@ -19,6 +21,7 @@ import {
   formatRate,
   getFreshness,
 } from '../utils/land';
+import { containsPublicEmail, maskPhoneNumber } from '../utils/security';
 
 const REPORT_REASONS: ReportReason[] = [
   'Fake / bait listing',
@@ -41,12 +44,17 @@ function useEscapeClose(active: boolean, onClose: () => void) {
 }
 
 export const ContactModal: React.FC = () => {
-  const { contactPlotId, closeContact, listings, sendInquiry } = useOpenZamin();
+  const { contactPlotId, closeContact, listings, sendInquiry, currentUser, navigate } = useOpenZamin();
   const plot = listings.find((p) => p.id === contactPlotId) ?? null;
 
   const [buyerName, setBuyerName] = useState('');
+  const [buyerEmail, setBuyerEmail] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
+  const [buyerCity, setBuyerCity] = useState('');
+  const [offerAmount, setOfferAmount] = useState('');
+  const [requestedNumber, setRequestedNumber] = useState(true);
   const [preferredSlot, setPreferredSlot] = useState('Weekend AM (9–12)');
-  const [contactMethod, setContactMethod] = useState<'In-app slot' | 'Email relay' | 'Callback window'>('In-app slot');
+  const [contactMethod, setContactMethod] = useState<'In-app slot' | 'Email relay' | 'Callback window'>('Callback window');
   const [message, setMessage] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
@@ -60,11 +68,20 @@ export const ContactModal: React.FC = () => {
       setError('');
       setSubmittedRef(null);
       setAccepted(false);
+      setBuyerName(currentUser?.name ?? '');
+      setBuyerEmail(currentUser?.email ?? '');
+      setBuyerCity(currentUser?.city ?? '');
+      setBuyerPhone('');
+      setOfferAmount('');
+      setRequestedNumber(true);
       setMessage('Interested in inspecting the site and reviewing document copies in person.');
     }
-  }, [activeContactId]);
+  }, [activeContactId, currentUser]);
 
   if (!plot) return null;
+
+  const numericOffer = Number(offerAmount);
+  const validOffer = Number.isFinite(numericOffer) && numericOffer > 0 ? Math.round(numericOffer) : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,46 +89,58 @@ export const ContactModal: React.FC = () => {
       setError('Please enter your name or initials.');
       return;
     }
-    if (containsPublicPhoneNumber(message)) {
-      setError('For your anti-spam privacy, remove phone numbers from the message text. Use the relay slot instead.');
+    if (containsPublicPhoneNumber(message) || containsPublicEmail(message)) {
+      setError('For anti-spam privacy, remove phone numbers or emails from the message text. Use the private fields above instead.');
       return;
     }
     if (!accepted) {
       setError('Please acknowledge that OpenZamin is a neutral listing board only.');
       return;
     }
-    const created = sendInquiry({
+    const res = sendInquiry({
       plotId: plot.id,
       plotTitle: plot.title,
       city: plot.city,
+      buyerId: currentUser?.id,
       buyerName: buyerName.trim(),
+      buyerEmail: buyerEmail.trim() || undefined,
+      buyerPhoneMasked: buyerPhone.trim()
+        ? maskPhoneNumber(buyerPhone)
+        : currentUser?.phoneMasked || 'Phone hidden',
+      buyerCity: buyerCity.trim() || undefined,
+      offerAmountInr: validOffer,
+      requestedNumber,
       preferredSlot,
       contactMethod,
       message: message.trim(),
       acceptedTerms: true,
     });
-    setSubmittedRef(created.id);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setSubmittedRef(res.entry.id);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
       onClick={closeContact}
       role="dialog"
       aria-modal="true"
       aria-labelledby="contact-modal-title"
     >
       <div
-        className="animate-modal-rise max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl sm:p-6"
+        className="animate-modal-rise max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="contact-modal-title" className="text-lg font-bold text-[var(--ink)]">
-              Request direct contact
+              Request contact / make an offer
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-              {plot.city}, {plot.state} · Listed by {plot.sellerName} ({plot.sellerRole})
+              {plot.city}, {plot.state} · Ask: <strong className="tabular text-[var(--ink)]">{formatInrCompact(plot.priceInr)}</strong> · {plot.sellerName} ({plot.sellerRole})
             </p>
           </div>
           <button
@@ -124,13 +153,11 @@ export const ContactModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Anti-spam + pre-token banner */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-[var(--warn-bg)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--warn-ink)]">
+        <div className="mt-3.5 flex items-start gap-2.5 rounded-xl bg-[var(--warn-bg)] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[var(--warn-ink)]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            <strong>Before paying any token or visit fee:</strong> Never transfer money online before
-            inspecting original sale deeds, Encumbrance Certificate (EC), and land records with an
-            independent advocate.
+            <strong>Before paying any token fee:</strong> Never transfer money online before seeing
+            original deeds, EC, and land records with an independent advocate.
           </p>
         </div>
 
@@ -138,61 +165,144 @@ export const ContactModal: React.FC = () => {
           <div className="mt-5 rounded-xl bg-[var(--primary-soft)] p-5 text-center">
             <CheckCircle2 className="mx-auto h-9 w-9 text-[var(--primary)]" />
             <h3 className="mt-2.5 text-base font-bold text-[var(--ink)]">
-              Direct request created ({submittedRef})
+              Request sent to seller ({submittedRef})
             </h3>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
-              Your request is saved in <strong>Saved &amp; Activity → My Inquiries</strong>. Your
-              phone number is never sold or shared with other brokers.
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--ink-muted)]">
+              Your interest{validOffer ? ` (${formatInrCompact(validOffer)} offer)` : ''}
+              {requestedNumber ? ' and number request' : ''} now appears in the{' '}
+              <strong>Seller Hub</strong> right under this plot, and in your{' '}
+              <strong>Buyer Hub → Sent Requests</strong>.
             </p>
-            <button
-              type="button"
-              onClick={closeContact}
-              className="mt-4 cursor-pointer rounded-full bg-[var(--primary)] px-5 py-2 text-xs font-semibold text-[var(--primary-ink)]"
-            >
-              Done
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  closeContact();
+                  navigate('seller');
+                }}
+                className="cursor-pointer rounded-full border border-[var(--primary)] px-4 py-2 text-xs font-bold text-[var(--primary)]"
+              >
+                View in Seller Hub
+              </button>
+              <button
+                type="button"
+                onClick={closeContact}
+                className="cursor-pointer rounded-full bg-[var(--primary)] px-5 py-2 text-xs font-semibold text-[var(--primary-ink)]"
+              >
+                Done
+              </button>
+            </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-            <div className="flex items-center gap-2 rounded-xl bg-[var(--primary-soft)] px-3.5 py-2 text-[12px] font-medium text-[var(--primary)]">
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+            <div className="flex items-center gap-2 rounded-xl bg-[var(--primary-soft)] px-3.5 py-2 text-[11.5px] font-medium text-[var(--primary)]">
               <Lock className="h-3.5 w-3.5 shrink-0" />
-              <span>Single-listing privacy lock — only this seller receives your slot request.</span>
-            </div>
-
-            <div>
-              <label htmlFor="inq-name" className="text-xs font-semibold text-[var(--ink)]">
-                Your name
-              </label>
-              <input
-                id="inq-name"
-                type="text"
-                value={buyerName}
-                onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="e.g. Rohan Verma"
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)]"
-              />
+              <span>Single-listing privacy lock — only this seller sees your details &amp; offer.</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="inq-method" className="text-xs font-semibold text-[var(--ink)]">
-                  Contact mode
+                <label htmlFor="inq-name" className="text-xs font-semibold text-[var(--ink)]">Your name *</label>
+                <input
+                  id="inq-name"
+                  type="text"
+                  value={buyerName}
+                  onChange={(e) => setBuyerName(e.target.value)}
+                  placeholder="e.g. Rohan Verma"
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                />
+              </div>
+              <div>
+                <label htmlFor="inq-city" className="text-xs font-semibold text-[var(--ink)]">Your city</label>
+                <input
+                  id="inq-city"
+                  type="text"
+                  value={buyerCity}
+                  onChange={(e) => setBuyerCity(e.target.value)}
+                  placeholder="e.g. Bengaluru"
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="inq-email" className="text-xs font-semibold text-[var(--ink)]">Email (private to seller)</label>
+                <input
+                  id="inq-email"
+                  type="email"
+                  value={buyerEmail}
+                  onChange={(e) => setBuyerEmail(e.target.value)}
+                  placeholder="you@example.in"
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                />
+              </div>
+              <div>
+                <label htmlFor="inq-phone" className="text-xs font-semibold text-[var(--ink)]">Mobile (stored masked)</label>
+                <input
+                  id="inq-phone"
+                  type="tel"
+                  value={buyerPhone}
+                  onChange={(e) => setBuyerPhone(e.target.value)}
+                  placeholder={currentUser?.phoneMasked ? `Saved: ${currentUser.phoneMasked}` : '10-digit optional'}
+                  className="tabular mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.2fr_1fr]">
+              <div>
+                <label htmlFor="inq-offer" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink)]">
+                  <IndianRupee className="h-3 w-3 text-[var(--primary)]" /> Your Offer Amount (₹, optional)
                 </label>
+                <input
+                  id="inq-offer"
+                  type="number"
+                  min={10000}
+                  value={offerAmount}
+                  onChange={(e) => setOfferAmount(e.target.value)}
+                  placeholder={`Ask: ${plot.priceInr}`}
+                  className="tabular mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                />
+                {validOffer && (
+                  <p className="mt-1 text-[11px] font-semibold text-[var(--primary)]">
+                    {formatInrCompact(validOffer)} (
+                    {validOffer >= plot.priceInr ? '+' : ''}
+                    {Math.round(((validOffer - plot.priceInr) / plot.priceInr) * 100)}% vs asking)
+                  </p>
+                )}
+              </div>
+              <div className="flex items-end pb-1">
+                <label className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/70 px-3 py-2.5 text-xs font-semibold text-[var(--ink)]">
+                  <input
+                    id="inq-req-number"
+                    type="checkbox"
+                    checked={requestedNumber}
+                    onChange={(e) => setRequestedNumber(e.target.checked)}
+                    className="h-4 w-4 accent-[var(--primary)]"
+                  />
+                  <Phone className="h-3.5 w-3.5 text-[var(--primary)]" />
+                  <span>Request seller’s number</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="inq-method" className="text-xs font-semibold text-[var(--ink)]">Contact mode</label>
                 <select
                   id="inq-method"
                   value={contactMethod}
                   onChange={(e) => setContactMethod(e.target.value as typeof contactMethod)}
                   className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 pr-7 text-sm text-[var(--ink)]"
                 >
+                  <option>Callback window</option>
                   <option>In-app slot</option>
                   <option>Email relay</option>
-                  <option>Callback window</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="inq-slot" className="text-xs font-semibold text-[var(--ink)]">
-                  Preferred visit window
-                </label>
+                <label htmlFor="inq-slot" className="text-xs font-semibold text-[var(--ink)]">Preferred visit window</label>
                 <select
                   id="inq-slot"
                   value={preferredSlot}
@@ -209,18 +319,18 @@ export const ContactModal: React.FC = () => {
 
             <div>
               <label htmlFor="inq-message" className="text-xs font-semibold text-[var(--ink)]">
-                Message (no phone numbers needed)
+                Message (no phone/email in text)
               </label>
               <textarea
                 id="inq-message"
-                rows={3}
+                rows={2}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--ink)]"
               />
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2.5 text-[12px] leading-relaxed text-[var(--ink-muted)]">
+            <label className="flex cursor-pointer items-start gap-2.5 text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
               <input
                 id="inq-accept"
                 type="checkbox"
@@ -251,9 +361,9 @@ export const ContactModal: React.FC = () => {
               <button
                 id="inq-submit-btn"
                 type="submit"
-                className="cursor-pointer rounded-full bg-[var(--primary)] px-5 py-2 text-xs font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                className="cursor-pointer rounded-full bg-[var(--primary)] px-5 py-2 text-xs font-bold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
               >
-                Send direct request
+                Send request
               </button>
             </div>
           </form>
@@ -270,6 +380,7 @@ export const ReportModal: React.FC = () => {
   const [reason, setReason] = useState<ReportReason>('Fake / bait listing');
   const [note, setNote] = useState('');
   const [doneRef, setDoneRef] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   useEscapeClose(Boolean(plot), closeReport);
 
@@ -278,6 +389,7 @@ export const ReportModal: React.FC = () => {
     if (activeReportId) {
       setDoneRef(null);
       setNote('');
+      setError('');
       setReason('Fake / bait listing');
     }
   }, [activeReportId]);
@@ -286,8 +398,13 @@ export const ReportModal: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const entry = submitReport(plot.id, reason, note);
-    setDoneRef(entry?.id ?? 'LOGGED');
+    setError('');
+    const res = submitReport(plot.id, reason, note);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setDoneRef(res.entry.id);
   };
 
   return (
@@ -328,7 +445,7 @@ export const ReportModal: React.FC = () => {
               Report logged ({doneRef})
             </p>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Listings auto-hide after 3 community flags. View status in Saved &amp; Activity → Report Log.
+              Listings auto-hide after 3 community flags. View status in Buyer Hub → Account &amp; Backup.
             </p>
             <button
               type="button"
@@ -370,6 +487,11 @@ export const ReportModal: React.FC = () => {
                 className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)]"
               />
             </div>
+            {error && (
+              <p className="rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-xs font-semibold text-[var(--danger-ink)]">
+                {error}
+              </p>
+            )}
             <p className="text-[11px] text-[var(--ink-subtle)]">
               Current community flags on this plot: {plot.reportCount}/3 (auto-hides at 3).
             </p>
@@ -410,7 +532,7 @@ export const CompareModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
       onClick={() => setCompareOpen(false)}
       role="dialog"
       aria-modal="true"
@@ -461,7 +583,7 @@ export const CompareModal: React.FC = () => {
                     Spec
                   </th>
                   {selected.map((p) => (
-                    <th key={p.id} className="pb-3 px-3 align-top">
+                    <th key={p.id} className="px-3 pb-3 align-top">
                       <div className="relative">
                         <img
                           src={p.images[0]}
@@ -495,7 +617,7 @@ export const CompareModal: React.FC = () => {
                 {[
                   { label: 'Location', render: (p: typeof selected[0]) => `${p.city}, ${p.state}` },
                   { label: 'Asking Price', render: (p: typeof selected[0]) => <span className="tabular font-bold">{formatInrCompact(p.priceInr)}</span> },
-                  { label: 'Rate', render: (p: typeof selected[0]) => <span className="tabular text-[var(--primary)] font-semibold">{formatRate(p.priceInr, p.areaSqFt, displayUnit)}</span> },
+                  { label: 'Rate', render: (p: typeof selected[0]) => <span className="tabular font-semibold text-[var(--primary)]">{formatRate(p.priceInr, p.areaSqFt, displayUnit)}</span> },
                   { label: 'Area', render: (p: typeof selected[0]) => <span className="tabular">{formatArea(p.areaSqFt, displayUnit)}</span> },
                   { label: 'Dimensions', render: (p: typeof selected[0]) => <span className="tabular">{p.dimensions}</span> },
                   { label: 'Road & Facing', render: (p: typeof selected[0]) => `${p.roadWidthFt} ft · ${p.facing}${p.cornerPlot ? ' · Corner' : ''}` },
@@ -508,7 +630,7 @@ export const CompareModal: React.FC = () => {
                   <tr key={row.label}>
                     <td className="py-2.5 pr-3 text-xs font-semibold text-[var(--ink-subtle)]">{row.label}</td>
                     {selected.map((p) => (
-                      <td key={p.id} className="py-2.5 px-3 text-[var(--ink)]">
+                      <td key={p.id} className="px-3 py-2.5 text-[var(--ink)]">
                         {row.render(p)}
                       </td>
                     ))}

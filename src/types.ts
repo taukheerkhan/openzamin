@@ -13,6 +13,8 @@ export type SellerRole =
   | 'Authorized Rep'
   | 'Agent / Broker';
 
+export type UserRole = 'buyer' | 'seller' | 'both';
+
 export type FacingDirection =
   | 'East'
   | 'North'
@@ -27,7 +29,10 @@ export type RouteName =
   | 'home'
   | 'plot'
   | 'post'
-  | 'activity'
+  | 'buyer'
+  | 'seller'
+  | 'tools'
+  | 'login'
   | 'legal';
 
 export type SortOption =
@@ -45,12 +50,28 @@ export interface SelfDeclaredDocs {
   encumbranceCert: DocDeclaration;
   landUseConverted: DocDeclaration;
   localRecordStatus: DocDeclaration; // Khata / 7-12 / Patta / Khatauni
-  layoutApproval: string; // e.g. "BDA / BMRDA (self-declared)" or "Individual"
+  layoutApproval: string; // e.g. "BMRDA / STRR (self-declared)" or "Individual"
   reraNumber?: string; // optional self-declared
+}
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  phoneMasked: string;
+  city: string;
+  passwordSalt: string;
+  passwordHash: string;
+  createdAt: string;
+  acceptedTermsAt: string;
+  isDemo?: boolean;
 }
 
 export interface PlotListing {
   id: string;
+  ownerId?: string;
+  ownerContactMasked?: string;
   title: string;
   state: string;
   city: string;
@@ -84,21 +105,68 @@ export interface PlotListing {
   inquiriesPaused: boolean;
   isUserCreated?: boolean;
   reportCount: number;
+  viewsCount: number;
+  savesCount: number;
 }
+
+export type InquirySellerStatus =
+  | 'Pending'
+  | 'Approved'
+  | 'Number Shared'
+  | 'Contacted'
+  | 'Declined';
 
 export interface Inquiry {
   id: string;
   plotId: string;
   plotTitle: string;
   city: string;
+  buyerId?: string;
   buyerName: string;
+  buyerEmail?: string;
+  buyerPhoneMasked?: string;
+  buyerCity?: string;
   preferredSlot: string;
+  offerAmountInr?: number;
+  requestedNumber: boolean;
   message: string;
   contactMethod: 'In-app slot' | 'Email relay' | 'Callback window';
   acceptedTerms: boolean;
   createdAt: string;
   status: 'Sent to seller' | 'Awaiting seller reply';
+  sellerStatus: InquirySellerStatus;
+  sellerNote?: string;
+  respondedAt?: string;
+  isDemoSample?: boolean;
 }
+
+export interface SavedSearchAlert {
+  id: string;
+  label: string;
+  filters: Partial<FilterState>;
+  createdAt: string;
+}
+
+export type BuyerChecklistKey =
+  | 'no_advance'
+  | 'title_chain'
+  | 'encumbrance_cert'
+  | 'state_record'
+  | 'conversion_order'
+  | 'physical_survey'
+  | 'owner_id'
+  | 'independent_lawyer';
+
+export const BUYER_CHECKLIST_ITEMS: Array<{ key: BuyerChecklistKey; label: string }> = [
+  { key: 'no_advance', label: 'No online visit/token fee paid before meeting owner' },
+  { key: 'title_chain', label: '30-year title chain & mother deeds reviewed' },
+  { key: 'encumbrance_cert', label: 'Encumbrance Certificate (EC) checked on state portal' },
+  { key: 'state_record', label: 'Khata / 7-12 / Patta / Khatauni mutation matched' },
+  { key: 'conversion_order', label: 'NA / DC conversion & layout sanction verified' },
+  { key: 'physical_survey', label: 'Physical plot boundaries & road width measured' },
+  { key: 'owner_id', label: 'Seller ID / POA matched with registered deed' },
+  { key: 'independent_lawyer', label: 'Independent advocate legal opinion completed' },
+];
 
 export type ReportReason =
   | 'Fake / bait listing'

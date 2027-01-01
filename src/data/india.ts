@@ -10,6 +10,8 @@ export interface StateInfo {
   region: 'South' | 'West' | 'North' | 'East';
   landRecordLabel: string;
   officialPortalHint: string;
+  portalName: string;
+  portalUrl: string;
   stampDutyPct: number; // indicative average for male/general buyer
   registrationPct: number; // indicative
   cities: CityInfo[];
@@ -22,6 +24,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'South',
     landRecordLabel: 'e-Khata / RTC (Pahani)',
     officialPortalHint: 'Bhoomi & Kaveri 2.0',
+    portalName: 'Bhoomi Land Records (Karnataka)',
+    portalUrl: 'https://landrecords.karnataka.gov.in',
     stampDutyPct: 5.6,
     registrationPct: 1.0,
     cities: [
@@ -36,7 +40,9 @@ export const INDIA_STATES: StateInfo[] = [
     code: 'TS',
     region: 'South',
     landRecordLabel: 'Bhu Bharati / Pahani & EC',
-    officialPortalHint: 'IGRS Telangana',
+    officialPortalHint: 'Bhu Bharati Telangana',
+    portalName: 'Bhu Bharati (Telangana)',
+    portalUrl: 'https://bhubharati.telangana.gov.in',
     stampDutyPct: 5.5,
     registrationPct: 0.5,
     cities: [
@@ -51,6 +57,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'West',
     landRecordLabel: '7/12 Utara / 8A / Property Card',
     officialPortalHint: 'Mahabhulekh & IGR MH',
+    portalName: 'Mahabhulekh 7/12 (Maharashtra)',
+    portalUrl: 'https://bhulekh.mahabhumi.gov.in',
     stampDutyPct: 6.0,
     registrationPct: 1.0,
     cities: [
@@ -65,7 +73,9 @@ export const INDIA_STATES: StateInfo[] = [
     code: 'TN',
     region: 'South',
     landRecordLabel: 'Patta / Chitta / FMB',
-    officialPortalHint: 'TNREGINET & e-Services',
+    officialPortalHint: 'TN e-Services & TNREGINET',
+    portalName: 'TN e-Services (Patta / Chitta)',
+    portalUrl: 'https://eservices.tn.gov.in',
     stampDutyPct: 7.0,
     registrationPct: 4.0,
     cities: [
@@ -80,6 +90,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'North',
     landRecordLabel: 'Khatauni / Khasra (RoR)',
     officialPortalHint: 'UP Bhulekh & IGRSUP',
+    portalName: 'UP Bhulekh (Khatauni)',
+    portalUrl: 'https://upbhulekh.gov.in',
     stampDutyPct: 7.0,
     registrationPct: 1.0,
     cities: [
@@ -94,6 +106,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'West',
     landRecordLabel: '7/12 / 8A / Index-2',
     officialPortalHint: 'AnyROR Gujarat',
+    portalName: 'AnyRoR (Gujarat)',
+    portalUrl: 'https://anyror.gujarat.gov.in',
     stampDutyPct: 4.9,
     registrationPct: 1.0,
     cities: [
@@ -108,6 +122,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'North',
     landRecordLabel: 'Jamabandi / 90-A Order',
     officialPortalHint: 'Apna Khata & E-Panjiyan',
+    portalName: 'Apna Khata (Rajasthan)',
+    portalUrl: 'https://apnakhata.rajasthan.gov.in',
     stampDutyPct: 6.0,
     registrationPct: 1.0,
     cities: [
@@ -122,6 +138,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'North',
     landRecordLabel: 'Jamabandi / Mutation (Intkal)',
     officialPortalHint: 'Jamabandi NIC Haryana',
+    portalName: 'Jamabandi Haryana',
+    portalUrl: 'https://jamabandi.nic.in',
     stampDutyPct: 7.0,
     registrationPct: 1.0,
     cities: [
@@ -135,7 +153,9 @@ export const INDIA_STATES: StateInfo[] = [
     code: 'KL',
     region: 'South',
     landRecordLabel: 'Thandaper / Possession Cert.',
-    officialPortalHint: 'ReLIS & IGR Kerala',
+    officialPortalHint: 'Revenue e-Services Kerala',
+    portalName: 'Revenue e-Services (Kerala)',
+    portalUrl: 'https://revenue.kerala.gov.in',
     stampDutyPct: 8.0,
     registrationPct: 2.0,
     cities: [
@@ -150,6 +170,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'East',
     landRecordLabel: 'Porcha / Khatian / Mutation',
     officialPortalHint: 'Banglarbhumi',
+    portalName: 'Banglarbhumi (West Bengal)',
+    portalUrl: 'https://banglarbhumi.gov.in',
     stampDutyPct: 6.0,
     registrationPct: 1.0,
     cities: [
@@ -163,7 +185,9 @@ export const INDIA_STATES: StateInfo[] = [
     code: 'MP',
     region: 'North',
     landRecordLabel: 'Khasra / Khatauni / B-1',
-    officialPortalHint: 'MP Bhulekh & Sampada',
+    officialPortalHint: 'MP Bhulekh WebGIS 2.0',
+    portalName: 'MP Bhulekh (WebGIS 2.0)',
+    portalUrl: 'https://webgis2.mpbhulekh.gov.in',
     stampDutyPct: 7.5,
     registrationPct: 3.0,
     cities: [
@@ -177,6 +201,8 @@ export const INDIA_STATES: StateInfo[] = [
     region: 'East',
     landRecordLabel: 'RoR (Patta) / Mutation',
     officialPortalHint: 'Bhulekh Odisha',
+    portalName: 'Bhulekh Odisha',
+    portalUrl: 'https://bhulekh.ori.nic.in',
     stampDutyPct: 5.0,
     registrationPct: 2.0,
     cities: [

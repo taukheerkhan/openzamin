@@ -5,11 +5,14 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { CompareModal, ContactModal, ReportModal } from './components/Modals';
 import { OpenZaminProvider, useOpenZamin } from './context/OpenZaminContext';
-import { ActivityPage } from './pages/ActivityPage';
+import { AuthPage } from './pages/AuthPage';
+import { BuyerHubPage } from './pages/BuyerHubPage';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
 import { PlotDetailPage } from './pages/PlotDetailPage';
 import { PostPlotPage } from './pages/PostPlotPage';
+import { SellerDashboardPage } from './pages/SellerDashboardPage';
+import { ToolsPage } from './pages/ToolsPage';
 
 const ToastBanner: React.FC = () => {
   const { toast } = useOpenZamin();
@@ -40,7 +43,10 @@ const OpenZaminShell: React.FC = () => {
         {route === 'home' && <HomePage />}
         {route === 'plot' && <PlotDetailPage />}
         {route === 'post' && <PostPlotPage />}
-        {route === 'activity' && <ActivityPage />}
+        {route === 'buyer' && <BuyerHubPage />}
+        {route === 'seller' && <SellerDashboardPage />}
+        {route === 'tools' && <ToolsPage />}
+        {route === 'login' && <AuthPage />}
         {route === 'legal' && <LegalPage />}
       </div>
       <Footer />

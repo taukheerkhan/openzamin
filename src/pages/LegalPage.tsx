@@ -27,14 +27,18 @@ export const LegalPage: React.FC = () => {
       return;
     }
     setError('');
-    const created = submitGrievance({
+    const res = submitGrievance({
       name: name.trim(),
       email: email.trim(),
       plotId: plotId.trim() || undefined,
       category,
       details: details.trim(),
     });
-    setLastRef(created.id);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setLastRef(res.entry.id);
     setName('');
     setEmail('');
     setPlotId('');
@@ -104,14 +108,13 @@ export const LegalPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 text-[var(--primary)]" />
             <h2 className="text-base font-bold text-[var(--ink)]">
-              3. Privacy, Anti-Spam &amp; Data Protection (DPDP Act Notice)
+              3. Privacy, Security Architecture &amp; Static-Hosting Limits
             </h2>
           </div>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
-            <li>We never publish phone numbers on listing cards or sell buyer contact info to brokers.</li>
-            <li>Listings posted on this static GitHub Pages build remain inside your own browser’s <code className="font-mono text-xs">localStorage</code>.</li>
-            <li>Automated guards block phone numbers pasted inside public headlines/descriptions to reduce scraper harvesting.</li>
-            <li>Users can export or reset all local data anytime under <strong>Saved &amp; Activity</strong>.</li>
+            <li><strong>What is active in this browser build:</strong> Content Security Policy (CSP), <code className="font-mono text-xs">no-referrer</code> meta policy, Web Crypto salted SHA-256 password hashing, 5-attempt login lockout (30s), masked phone previews, phone/email leak blocking inside public text, MIME + 3 MB image upload checks, formula-safe CSV exports, and action rate limits.</li>
+            <li><strong>Honest static-hosting limitation:</strong> Because this site is deployed statically on GitHub Pages, there is no backend database, server-side session token, SMS OTP, or multi-user access control. Data stays in your own browser’s <code className="font-mono text-xs">localStorage</code>. Before real-money public launch, connect an HTTPS API with server auth, database row-level security, KYC/OTP, and legal counsel review.</li>
+            <li><strong>Data control (DPDP Act principles):</strong> Export, import, reset, or delete your local account anytime under <strong>Buyer Hub → Account &amp; Backup</strong>.</li>
           </ul>
         </section>
 

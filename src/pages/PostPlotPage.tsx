@@ -25,9 +25,10 @@ import {
   findProbableDuplicates,
   formatInrCompact,
 } from '../utils/land';
+import { containsPublicEmail, isValidImageFile, maskPhoneNumber, sanitizePlainText } from '../utils/security';
 
 export const PostPlotPage: React.FC = () => {
-  const { listings, addListing, navigate } = useOpenZamin();
+  const { listings, addListing, navigate, currentUser } = useOpenZamin();
 
   const [stateName, setStateName] = useState('Karnataka');
   const [city, setCity] = useState('Bengaluru');
@@ -48,7 +49,8 @@ export const PostPlotPage: React.FC = () => {
   const [electricityAvailable, setElectricityAvailable] = useState(true);
   const [gatedLayout, setGatedLayout] = useState(false);
   const [surveyPlotNo, setSurveyPlotNo] = useState('');
-  const [sellerName, setSellerName] = useState('');
+  const [sellerName, setSellerName] = useState(currentUser?.name ?? '');
+  const [sellerPhone, setSellerPhone] = useState('');
   const [sellerRole, setSellerRole] = useState<SellerRole>('Direct Owner');
   const [description, setDescription] = useState('');
   const [selectedImage, setSelectedImage] = useState<string>(SAMPLE_IMAGE_LIBRARY[0].url);
@@ -79,6 +81,8 @@ export const PostPlotPage: React.FC = () => {
 
   const hasPhoneLeak =
     containsPublicPhoneNumber(title) || containsPublicPhoneNumber(description);
+  const hasEmailLeak =
+    containsPublicEmail(title) || containsPublicEmail(description);
 
   const duplicates = useMemo(() => {
     if (!city || (!surveyPlotNo.trim() && !locality.trim())) return [];
@@ -120,8 +124,9 @@ export const PostPlotPage: React.FC = () => {
 
   const handlePhotoUpload = (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('Please upload a JPG, PNG, or WebP image.');
+    const valid = isValidImageFile(file);
+    if (!valid.ok) {
+      setError(valid.error || 'Please upload a JPG, PNG, or WebP image under 3 MB.');
       return;
     }
     const reader = new FileReader();
@@ -171,8 +176,8 @@ export const PostPlotPage: React.FC = () => {
       setError('Please enter your display name or initials (e.g. Rajesh K.).');
       return;
     }
-    if (hasPhoneLeak) {
-      setError('Remove phone numbers from title or description to protect your privacy from spam bots.');
+    if (hasPhoneLeak || hasEmailLeak) {
+      setError('Remove phone numbers or emails from title/description to protect your privacy from scrapers.');
       return;
     }
     if (!accepted) {
@@ -184,16 +189,20 @@ export const PostPlotPage: React.FC = () => {
     const jitter = () => (Math.random() - 0.5) * 0.08;
 
     const created = addListing({
-      title: title.trim(),
+      ownerId: currentUser?.id,
+      ownerContactMasked: sellerPhone.trim()
+        ? maskPhoneNumber(sellerPhone)
+        : currentUser?.phoneMasked ?? '+91 98••••2140',
+      title: sanitizePlainText(title, 140),
       state: stateName,
       city,
-      locality: locality.trim(),
+      locality: sanitizePlainText(locality, 100),
       pincode: pincode.trim(),
       lat: cityInfo.lat + jitter(),
       lng: cityInfo.lng + jitter(),
       category,
       areaSqFt,
-      dimensions: dimensions.trim() || 'As per survey sketch',
+      dimensions: sanitizePlainText(dimensions, 60) || 'As per survey sketch',
       priceInr: numericPrice,
       negotiable,
       roadWidthFt: Math.max(8, Number(roadWidthFt) || 20),
@@ -204,11 +213,11 @@ export const PostPlotPage: React.FC = () => {
       waterAvailable,
       electricityAvailable,
       gatedLayout,
-      surveyPlotNo: surveyPlotNo.trim(),
-      sellerName: sellerName.trim(),
+      surveyPlotNo: sanitizePlainText(surveyPlotNo, 60),
+      sellerName: sanitizePlainText(sellerName, 60),
       sellerRole,
       description:
-        description.trim() ||
+        sanitizePlainText(description, 1400) ||
         'Direct plot listing on OpenZamin. Buyers are advised to independently verify original deeds and land records before any advance.',
       highlights: [
         `${facing} facing`,
@@ -223,7 +232,7 @@ export const PostPlotPage: React.FC = () => {
         encumbranceCert: ecStatus,
         landUseConverted: conversion,
         localRecordStatus: localRecord,
-        layoutApproval: layoutApproval.trim() || 'Self-declared individual parcel',
+        layoutApproval: sanitizePlainText(layoutApproval, 120) || 'Self-declared individual parcel',
       },
     });
 
@@ -520,7 +529,7 @@ export const PostPlotPage: React.FC = () => {
         {/* Section 3: Seller & Description */}
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <h2 className="text-base font-bold text-[var(--ink)]">3. Seller Details &amp; Description</h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label htmlFor="post-seller-name" className="text-xs font-semibold text-[var(--ink)]">
                 Display Name / Initials *
@@ -532,6 +541,19 @@ export const PostPlotPage: React.FC = () => {
                 onChange={(e) => setSellerName(e.target.value)}
                 placeholder="e.g. Suresh P."
                 className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="post-seller-phone" className="text-xs font-semibold text-[var(--ink)]">
+                Mobile (kept masked)
+              </label>
+              <input
+                id="post-seller-phone"
+                type="tel"
+                value={sellerPhone}
+                onChange={(e) => setSellerPhone(e.target.value)}
+                placeholder="Optional — shared only on approval"
+                className="tabular mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
               />
             </div>
             <div>
@@ -554,7 +576,7 @@ export const PostPlotPage: React.FC = () => {
 
           <div className="mt-4">
             <label htmlFor="post-desc" className="text-xs font-semibold text-[var(--ink)]">
-              Honest Description (do NOT include phone numbers)
+              Honest Description (do NOT include phone numbers or emails)
             </label>
             <textarea
               id="post-desc"
@@ -564,9 +586,9 @@ export const PostPlotPage: React.FC = () => {
               placeholder="Describe landmarks, soil level, fencing, access road condition, and how buyers can inspect documents."
               className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--ink)]"
             />
-            {hasPhoneLeak && (
+            {(hasPhoneLeak || hasEmailLeak) && (
               <p className="mt-1.5 text-xs font-semibold text-[var(--danger-ink)]">
-                Phone number detected! Please remove it so scrapers and spam callers can’t harvest your number.
+                {hasPhoneLeak ? 'Phone number' : 'Email address'} detected! Please remove it so scrapers and spam callers can’t harvest your contact info.
               </p>
             )}
           </div>

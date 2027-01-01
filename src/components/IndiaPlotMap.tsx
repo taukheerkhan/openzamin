@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { ALL_REGIONS, STATE_MAP, type RegionFilter } from '../data/india';
 import { useOpenZamin } from '../context/OpenZaminContext';
-import type { PlotListing } from '../types';
+import type { AreaUnit, PlotListing } from '../types';
 import { formatArea, formatInrCompact, formatRate } from '../utils/land';
 
 interface IndiaPlotMapProps {
@@ -216,43 +216,59 @@ export const IndiaPlotMap: React.FC<IndiaPlotMapProps> = ({
 
       {/* Selected pin compact preview */}
       {activePlot ? (
-        <div className="flex items-center gap-3 border-t border-[var(--border)] bg-[var(--surface)] p-3.5">
-          <img
-            src={activePlot.images[0]}
-            alt={activePlot.title}
-            className="h-16 w-20 shrink-0 rounded-xl object-cover"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-2">
-              <span className="tabular text-sm font-extrabold text-[var(--ink)]">
-                {formatInrCompact(activePlot.priceInr)}
-              </span>
-              <span className="tabular truncate text-[11px] font-semibold text-[var(--primary)]">
-                {formatRate(activePlot.priceInr, activePlot.areaSqFt, displayUnit)}
-              </span>
-            </div>
-            <p className="truncate text-[13px] font-semibold text-[var(--ink)]">
-              {activePlot.title}
-            </p>
-            <p className="flex items-center gap-1 truncate text-[11.5px] text-[var(--ink-muted)]">
-              <MapPin className="h-3 w-3 shrink-0" />
-              {activePlot.city}, {activePlot.state} · {formatArea(activePlot.areaSqFt, displayUnit)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('plot', activePlot.id)}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
-          >
-            <span>Open</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <MapPreviewCard plot={activePlot} displayUnit={displayUnit} onOpen={() => navigate('plot', activePlot.id)} />
       ) : (
         <div className="border-t border-[var(--border)] p-4 text-center text-xs text-[var(--ink-subtle)]">
           No plots in this region match your current filters.
         </div>
       )}
+    </div>
+  );
+};
+
+const MapPreviewCard: React.FC<{
+  plot: PlotListing;
+  displayUnit: AreaUnit;
+  onOpen: () => void;
+}> = ({ plot, displayUnit, onOpen }) => {
+  const [imgErr, setImgErr] = useState(false);
+  return (
+    <div className="flex items-center gap-3 border-t border-[var(--border)] bg-[var(--surface)] p-3.5">
+      {imgErr ? (
+        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-alt)] text-[var(--primary)]">
+          <MapPin className="h-5 w-5" />
+        </div>
+      ) : (
+        <img
+          src={plot.images[0]}
+          alt={plot.title}
+          onError={() => setImgErr(true)}
+          className="h-16 w-20 shrink-0 rounded-xl object-cover"
+        />
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2">
+          <span className="tabular text-sm font-extrabold text-[var(--ink)]">
+            {formatInrCompact(plot.priceInr)}
+          </span>
+          <span className="tabular truncate text-[11px] font-semibold text-[var(--primary)]">
+            {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
+          </span>
+        </div>
+        <p className="truncate text-[13px] font-semibold text-[var(--ink)]">{plot.title}</p>
+        <p className="flex items-center gap-1 truncate text-[11.5px] text-[var(--ink-muted)]">
+          <MapPin className="h-3 w-3 shrink-0" />
+          {plot.city}, {plot.state} · {formatArea(plot.areaSqFt, displayUnit)}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+      >
+        <span>Open</span>
+        <ArrowRight className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 };

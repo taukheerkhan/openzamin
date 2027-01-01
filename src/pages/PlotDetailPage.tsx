@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -7,16 +7,20 @@ import {
   Compass,
   Droplets,
   ExternalLink,
+  Eye,
   Fence,
   Flag,
   Heart,
+  Landmark,
   Lock,
   MapPin,
+  Printer,
   Route,
   Scale,
   Share2,
   ShieldAlert,
   UserCheck,
+  Users,
   Zap,
 } from 'lucide-react';
 import { STATE_MAP } from '../data/india';
@@ -32,11 +36,13 @@ import {
   formatRate,
   getFreshness,
 } from '../utils/land';
+import { sanitizeExternalUrl } from '../utils/security';
 
 export const PlotDetailPage: React.FC = () => {
   const {
     activePlotId,
     listings,
+    inquiries,
     navigate,
     displayUnit,
     setDisplayUnit,
@@ -44,6 +50,7 @@ export const PlotDetailPage: React.FC = () => {
     compareIds,
     toggleSave,
     toggleCompare,
+    incrementView,
     openContact,
     openReport,
     showToast,
@@ -51,6 +58,15 @@ export const PlotDetailPage: React.FC = () => {
 
   const plot = listings.find((p) => p.id === activePlotId) ?? null;
   const [activeImgIdx, setActiveImgIdx] = useState(0);
+  const [mainImgError, setMainImgError] = useState(false);
+
+  useEffect(() => {
+    setActiveImgIdx(0);
+    setMainImgError(false);
+    if (activePlotId) {
+      incrementView(activePlotId);
+    }
+  }, [activePlotId, incrementView]);
 
   const similarPlots = useMemo(() => {
     if (!plot) return [];
@@ -91,6 +107,8 @@ export const PlotDetailPage: React.FC = () => {
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${plot.locality}, ${plot.city}, ${plot.state} ${plot.pincode}`,
   )}`;
+  const officialPortalUrl = stateInfo ? sanitizeExternalUrl(stateInfo.portalUrl) : null;
+  const plotInterestCount = inquiries.filter((i) => i.plotId === plot.id).length;
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${encodeURIComponent(plot.id)}`;
@@ -112,7 +130,7 @@ export const PlotDetailPage: React.FC = () => {
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Top breadcrumb & actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => navigate('home')}
@@ -122,7 +140,16 @@ export const PlotDetailPage: React.FC = () => {
           <span>All plots</span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+            title="Print or save PDF spec sheet"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Print Sheet</span>
+          </button>
           <button
             type="button"
             onClick={handleShare}
@@ -161,11 +188,19 @@ export const PlotDetailPage: React.FC = () => {
           {/* Gallery */}
           <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface-alt)]">
-              <img
-                src={plot.images[activeImgIdx] ?? plot.images[0]}
-                alt={plot.title}
-                className="h-full w-full object-cover"
-              />
+              {mainImgError ? (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--ink-subtle)]">
+                  <MapPin className="h-8 w-8 text-[var(--primary)] opacity-70" />
+                  <span className="text-sm font-medium">{plot.city}, {plot.state}</span>
+                </div>
+              ) : (
+                <img
+                  src={plot.images[activeImgIdx] ?? plot.images[0]}
+                  alt={plot.title}
+                  onError={() => setMainImgError(true)}
+                  className="h-full w-full object-cover"
+                />
+              )}
               <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                 <span className="rounded-full bg-white/94 px-3 py-1 text-xs font-semibold text-neutral-900 shadow-sm">
                   {plot.category}
@@ -181,17 +216,27 @@ export const PlotDetailPage: React.FC = () => {
               </div>
             </div>
             {plot.images.length > 1 && (
-              <div className="flex gap-2 border-t border-[var(--border)] p-3">
+              <div className="no-print flex gap-2 border-t border-[var(--border)] p-3">
                 {plot.images.map((img, i) => (
                   <button
                     key={i}
                     type="button"
-                    onClick={() => setActiveImgIdx(i)}
-                    className={`h-14 w-20 cursor-pointer overflow-hidden rounded-lg border-2 transition-all ${
+                    onClick={() => {
+                      setActiveImgIdx(i);
+                      setMainImgError(false);
+                    }}
+                    className={`h-14 w-20 cursor-pointer overflow-hidden rounded-lg border-2 bg-[var(--surface-alt)] transition-all ${
                       activeImgIdx === i ? 'border-[var(--primary)]' : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`View ${i + 1}`} className="h-full w-full object-cover" />
+                    <img
+                      src={img}
+                      alt={`View ${i + 1}`}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className="h-full w-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
@@ -359,6 +404,18 @@ export const PlotDetailPage: React.FC = () => {
                 </span>
               </div>
             </div>
+            {officialPortalUrl && stateInfo && (
+              <a
+                href={officialPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="no-print mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-2 text-xs font-bold text-[var(--primary)] hover:opacity-90"
+              >
+                <Landmark className="h-3.5 w-3.5" />
+                <span>Verify on {stateInfo.portalName}</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
           </section>
 
           {/* Price vs Median visual bar */}
@@ -434,6 +491,21 @@ export const PlotDetailPage: React.FC = () => {
                 <p className="text-xs text-[var(--ink-muted)]">
                   {plot.sellerRole} · {freshness.label}
                 </p>
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[var(--surface-alt)]/70 p-2 text-center text-[11px]">
+              <div className="inline-flex items-center justify-center gap-1 font-semibold text-[var(--ink-muted)]">
+                <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
+                <span className="tabular">{plot.viewsCount}</span> views
+              </div>
+              <div className="inline-flex items-center justify-center gap-1 font-semibold text-[var(--ink-muted)]">
+                <Heart className="h-3.5 w-3.5 text-[var(--primary)]" />
+                <span className="tabular">{plot.savesCount}</span> saves
+              </div>
+              <div className="inline-flex items-center justify-center gap-1 font-semibold text-[var(--ink-muted)]">
+                <Users className="h-3.5 w-3.5 text-[var(--primary)]" />
+                <span className="tabular">{plotInterestCount}</span> req.
               </div>
             </div>
 

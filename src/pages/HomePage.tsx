@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Bell,
   Clock,
   EyeOff,
   LayoutGrid,
@@ -57,6 +58,7 @@ export const HomePage: React.FC = () => {
     setViewMode,
     displayUnit,
     setDisplayUnit,
+    addSavedSearch,
     navigate,
   } = useOpenZamin();
 
@@ -149,7 +151,7 @@ export const HomePage: React.FC = () => {
           alt="Aerial view of open land plots across India"
           className="absolute inset-0 h-full w-full object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d1711]/92 via-[#0d1711]/55 to-[#0d1711]/35" />
+        <div className="hero-blend absolute inset-0" />
 
         <div className="relative px-5 py-9 sm:px-9 sm:py-12 lg:py-14">
           <div className="max-w-2xl">
@@ -157,9 +159,32 @@ export const HomePage: React.FC = () => {
               Buy &amp; sell plots across India, without the spam calls.
             </h1>
             <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-white/85 sm:text-[15.5px]">
-              Plots and open land only — direct owner-to-buyer contact, real survey &amp; road
-              specs upfront, outlier price alerts, and zero broker resale of your number.
+              Plots and open land only — dedicated Buyer &amp; Seller workspaces, masked number
+              requests, offer tracking, outlier price alerts, and zero broker resale.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('buyer')}
+                className="cursor-pointer rounded-full border border-white/25 bg-white/12 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/22"
+              >
+                Buyer Hub →
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('seller')}
+                className="cursor-pointer rounded-full border border-[#d9f99d]/40 bg-[#d9f99d]/16 px-3.5 py-1.5 text-xs font-semibold text-[#ecfccb] backdrop-blur-sm transition-colors hover:bg-[#d9f99d]/26"
+              >
+                Seller Hub &amp; Offers →
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('tools')}
+                className="cursor-pointer rounded-full border border-white/20 bg-white/8 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-white/18"
+              >
+                Unit Converter &amp; Govt Portals
+              </button>
+            </div>
           </div>
 
           {/* Search Bar */}
@@ -477,20 +502,53 @@ export const HomePage: React.FC = () => {
         )}
 
         {/* Result header */}
-        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[13.5px] font-semibold text-[var(--ink)]">
-            <span className="tabular">{visibleListings.length}</span>{' '}
-            {visibleListings.length === 1 ? 'plot' : 'plots'} listed across India
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="text-[13.5px] font-semibold text-[var(--ink)]">
+              <span className="tabular">{visibleListings.length}</span>{' '}
+              {visibleListings.length === 1 ? 'plot' : 'plots'} listed across India
+            </p>
             {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="ml-2.5 cursor-pointer text-xs font-semibold text-[var(--primary)] hover:underline"
-              >
-                Clear filters
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const label = [
+                      filters.state !== 'All' ? filters.state : 'All India',
+                      filters.category !== 'All' ? filters.category : 'All Plots',
+                      filters.city !== 'All' ? filters.city : null,
+                      filters.sellerRole !== 'All' ? filters.sellerRole : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ');
+                    addSavedSearch(label, {
+                      state: filters.state,
+                      city: filters.city,
+                      category: filters.category,
+                      sellerRole: filters.sellerRole,
+                      maxPriceInr: filters.maxPriceInr,
+                      facing: filters.facing,
+                      minRoadFt: filters.minRoadFt,
+                      cornerOnly: filters.cornerOnly,
+                      boundaryOnly: filters.boundaryOnly,
+                      excludeStale: filters.excludeStale,
+                    });
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--primary)] hover:opacity-90"
+                >
+                  <Bell className="h-3 w-3" />
+                  <span>Save alert</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="cursor-pointer text-xs font-semibold text-[var(--primary)] hover:underline"
+                >
+                  Clear filters
+                </button>
+              </>
             )}
-          </p>
+          </div>
           <p className="text-xs text-[var(--ink-subtle)]">
             All specs &amp; documents are self-declared by sellers. Always verify originals.
           </p>
