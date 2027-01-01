@@ -56,10 +56,8 @@ export const PlotCard: React.FC<PlotCardProps> = ({
     <article
       onMouseEnter={() => onHover?.(plot.id)}
       onMouseLeave={() => onHover?.(null)}
-      className={`group flex flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] transition-all duration-200 ${
-        highlighted
-          ? 'border-[var(--primary)] shadow-md'
-          : 'border-[var(--border)] hover:border-[var(--border-strong)] hover:shadow-md'
+      className={`group apple-card flex flex-col overflow-hidden rounded-2xl ${
+        highlighted ? 'border-[var(--ink)] ring-1 ring-[var(--ink)]' : ''
       }`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--surface-alt)]">
@@ -85,22 +83,22 @@ export const PlotCard: React.FC<PlotCardProps> = ({
           )}
         </button>
 
-        {/* Top-left crisp semantic tags */}
+        {/* Solid crisp tags — zero glass blur */}
         <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-neutral-900 shadow-sm backdrop-blur-sm">
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#1d1d1f] shadow-xs">
             {plot.category}
           </span>
           {plot.status === 'Sold' && (
-            <span className="rounded-full bg-neutral-900/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
+            <span className="rounded-full bg-[#1d1d1f] px-2.5 py-0.5 text-[11px] font-semibold text-white">
               Sold
             </span>
           )}
           {plot.status === 'Active' && (
             <span
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur-sm ${
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 isOwner
-                  ? 'bg-[#14532d]/92 text-white'
-                  : 'bg-neutral-900/80 text-white'
+                  ? 'bg-[#14532d] text-white'
+                  : 'bg-[#1d1d1f] text-white'
               }`}
             >
               {isOwner ? 'Owner' : plot.sellerRole.split(' ')[0]}
@@ -108,7 +106,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
           )}
         </div>
 
-        {/* Save button */}
+        {/* Solid Save button */}
         <button
           type="button"
           onClick={(e) => {
@@ -116,7 +114,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             toggleSave(plot.id);
           }}
           aria-label={saved ? 'Remove from saved' : 'Save plot'}
-          className="absolute top-3 right-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/92 text-neutral-800 shadow-sm backdrop-blur-sm transition-transform hover:scale-105"
+          className="absolute top-3 right-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-[#1d1d1f] shadow-xs transition-transform hover:scale-105"
         >
           <Heart className={`h-4 w-4 ${saved ? 'fill-rose-600 text-rose-600' : ''}`} />
         </button>
@@ -125,12 +123,12 @@ export const PlotCard: React.FC<PlotCardProps> = ({
         {(outlier?.flag === 'low' || freshness.isStale) && plot.status === 'Active' && (
           <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5">
             {outlier?.flag === 'low' ? (
-              <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-amber-950/88 px-2.5 py-1 text-[11px] font-semibold text-amber-100 backdrop-blur-sm">
+              <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[#422006] px-2.5 py-1 text-[11px] font-medium text-amber-100">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-                <span className="truncate">{Math.abs(outlier.deltaPct)}% below local median — check docs</span>
+                <span className="truncate">{Math.abs(outlier.deltaPct)}% below median — check docs</span>
               </div>
             ) : (
-              <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-neutral-900/85 px-2.5 py-1 text-[11px] font-semibold text-neutral-100 backdrop-blur-sm">
+              <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[#1d1d1f] px-2.5 py-1 text-[11px] font-medium text-neutral-100">
                 <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300" />
                 <span className="truncate">{freshness.label}</span>
               </div>

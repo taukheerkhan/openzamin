@@ -3,51 +3,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #faf9f6;
+  /* Seamless Apple-inspired light palette: zero glass, quiet tonal bands */
+  --bg: #ffffff;
+  --band: #f5f5f7;
   --surface: #ffffff;
-  --surface-alt: #f2efe9;
-  --ink: #141916;
-  --ink-muted: #505853;
-  --ink-subtle: #6d7570;
-  --border: #e5e1d8;
-  --border-strong: #d3cdc2;
+  --surface-alt: #f5f5f7;
+  --header-bg: #fbfbfd;
+  --ink: #1d1d1f;
+  --ink-muted: #515154;
+  --ink-subtle: #6e6e73;
+  --border: #e5e5ea;
+  --border-strong: #d2d2d7;
   --primary: #14532d;
-  --primary-hover: #0f4022;
-  --primary-soft: #e8f3ec;
+  --primary-hover: #0e3d21;
+  --primary-soft: #eef5f0;
   --primary-ink: #ffffff;
-  --accent-earth: #9a5b2c;
-  --accent-earth-soft: #fbf1e8;
-  --warn-ink: #92400e;
-  --warn-bg: #fef3c7;
-  --danger-ink: #991b1b;
-  --danger-bg: #fee2e2;
-  --info-ink: #1e40af;
-  --info-bg: #dbeafe;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --accent-earth: #8b4c24;
+  --accent-earth-soft: #f9f2ec;
+  --warn-ink: #8a4b00;
+  --warn-bg: #fff4e5;
+  --danger-ink: #b91c1c;
+  --danger-bg: #fef2f2;
+  --info-ink: #005bb5;
+  --info-bg: #eff6ff;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
 }
 
 .dark {
-  --bg: #0e1210;
-  --surface: #151b18;
-  --surface-alt: #1d2420;
-  --ink: #f3f5f2;
-  --ink-muted: #bac1bb;
-  --ink-subtle: #8b948d;
-  --border: #28312c;
-  --border-strong: #38443d;
+  /* Seamless Apple-inspired dark palette */
+  --bg: #000000;
+  --band: #161617;
+  --surface: #1c1c1e;
+  --surface-alt: #242426;
+  --header-bg: #161617;
+  --ink: #f5f5f7;
+  --ink-muted: #c7c7cc;
+  --ink-subtle: #8e8e93;
+  --border: #2c2c2e;
+  --border-strong: #3a3a3c;
   --primary: #34d399;
   --primary-hover: #6ee7b7;
-  --primary-soft: rgba(52, 211, 153, 0.14);
-  --primary-ink: #0a140e;
+  --primary-soft: #102a20;
+  --primary-ink: #05140d;
   --accent-earth: #e5a976;
-  --accent-earth-soft: rgba(229, 169, 118, 0.14);
+  --accent-earth-soft: #281e16;
   --warn-ink: #fcd34d;
-  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-bg: #2a210f;
   --danger-ink: #fca5a5;
-  --danger-bg: rgba(239, 68, 68, 0.16);
+  --danger-bg: #2c1616;
   --info-ink: #93c5fd;
-  --info-bg: rgba(59, 130, 246, 0.16);
+  --info-bg: #142235;
 }
 
 html {
@@ -57,23 +64,18 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(20, 83, 45, 0.045), transparent 40%),
-    radial-gradient(circle at 92% 4%, rgba(154, 91, 44, 0.04), transparent 38%);
-  background-attachment: fixed;
   color: var(--ink);
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-.dark body {
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(52, 211, 153, 0.06), transparent 42%),
-    radial-gradient(circle at 92% 4%, rgba(229, 169, 118, 0.045), transparent 38%);
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
 }
 
 .font-editorial {
@@ -84,44 +86,40 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Blended SaaS + Editorial surface utilities */
+/* Clean solid elevated surfaces — NO glass blur */
+.apple-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.apple-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.14);
+}
+
+.dark .apple-card:hover {
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.65);
+}
+
+/* Compatibility aliases (solid, opaque, zero glass) */
 .soft-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(20, 25, 22, 0.04), 0 8px 24px -16px rgba(20, 25, 22, 0.09);
-}
-
-.dark .soft-card {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -18px rgba(0, 0, 0, 0.65);
-}
-
-.surface-glass {
-  background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.dark .surface-glass {
-  background-color: rgba(21, 27, 24, 0.96);
-}
-
-.hero-blend {
-  background:
-    linear-gradient(135deg, rgba(13, 32, 21, 0.94) 0%, rgba(16, 48, 30, 0.72) 55%, rgba(20, 25, 22, 0.65) 100%);
 }
 
 .kpi-gradient {
-  background: linear-gradient(145deg, #ffffff 0%, #f1f7f3 100%);
+  background-color: var(--band);
 }
 
-.dark .kpi-gradient {
-  background: linear-gradient(145deg, #151b18 0%, #192620 100%);
+.surface-glass {
+  background-color: var(--header-bg);
 }
 
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -132,7 +130,7 @@ body {
 @keyframes modalRise {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(10px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -141,14 +139,14 @@ body {
 }
 
 .animate-page-in {
-  animation: pageFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageFadeIn 200ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 .animate-modal-rise {
-  animation: modalRise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalRise 200ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
-/* Crisp custom scrollbars */
+/* Subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -164,13 +162,11 @@ body {
   background: var(--ink-subtle);
 }
 
-/* Focus accessibility */
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* Hide scrollbars for horizontal pill ribbons */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -179,7 +175,6 @@ body {
   scrollbar-width: none;
 }
 
-/* Clean print layout for Plot Spec Sheets */
 @media print {
   header,
   footer,

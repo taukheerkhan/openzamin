@@ -409,7 +409,7 @@ export const ReportModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
       onClick={closeReport}
       role="dialog"
       aria-modal="true"
@@ -532,7 +532,7 @@ export const CompareModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
       onClick={() => setCompareOpen(false)}
       role="dialog"
       aria-modal="true"

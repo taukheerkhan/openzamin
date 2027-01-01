@@ -19,7 +19,7 @@ export const Logo: React.FC<LogoProps> = ({ compact = false, size = 'md' }) => {
         viewBox="0 0 40 40"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 drop-shadow-[0_2px_6px_rgba(20,83,45,0.28)]"
+        className="shrink-0"
         aria-hidden="true"
       >
         <defs>

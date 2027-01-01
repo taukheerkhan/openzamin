@@ -130,7 +130,7 @@ export const AuthPage: React.FC = () => {
             alt="Open land across India"
             className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
-          <div className="hero-blend absolute inset-0" />
+          <div className="absolute inset-0 bg-[#102218]/82" />
           <div className="relative z-10">
             <div className="inline-flex rounded-2xl bg-white/95 px-3 py-2 shadow-sm">
               <Logo size="sm" />
