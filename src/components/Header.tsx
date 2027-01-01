@@ -128,7 +128,7 @@ export const Header: React.FC = () => {
             onClick={() => setCompareOpen(true)}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-[var(--bg)] shadow-lg"
           >
-            <Scale className="h-3.5 w-3.5 text-[#d9f99d]" />
+            <Scale className="h-3.5 w-3.5 text-[#d9f99d] dark:text-[#14532d]" />
             <span>Compare ({compareIds.length})</span>
           </button>
         </div>
