@@ -395,13 +395,16 @@ export const PlotDetailPage: React.FC = () => {
             </p>
           </div>
           <div className="text-right">
-            <p className="tabular text-[14px] font-semibold text-[var(--ink)]">
+            <p className="tabular text-[14px] font-semibold text-[var(--ink-positive)]">
               {plot.category === 'PG'
                 ? plot.dimensions
                 : formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
             </p>
             <p className="mt-0.5 text-[12.5px] text-[var(--ink-subtle)]">
-              {plot.negotiable ? 'Negotiable' : 'Fixed price'} · {formatArea(plot.areaSqFt, displayUnit)}
+              <span className={plot.negotiable ? 'font-medium text-[var(--ink-positive)]' : ''}>
+                {plot.negotiable ? 'Negotiable' : 'Fixed price'}
+              </span>{' '}
+              · {formatArea(plot.areaSqFt, displayUnit)}
             </p>
           </div>
         </div>
@@ -445,7 +448,7 @@ export const PlotDetailPage: React.FC = () => {
               rel="noopener noreferrer"
               className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
             >
-              <MapPin className="h-4 w-4 text-[var(--ink-subtle)]" />
+              <MapPin className="h-4 w-4 text-[var(--info-ink)]" />
               <span>View area</span>
               <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
             </a>
@@ -519,24 +522,37 @@ export const PlotDetailPage: React.FC = () => {
         </div>
 
         <dl className="mt-4 divide-y divide-[var(--border)]">
-          {recordRows.map((row) => (
-            <div
-              key={row.label}
-              className="flex items-baseline justify-between gap-4 py-3 text-[14px]"
-            >
-              <dt className="text-[var(--ink-subtle)]">{row.label}</dt>
-              <dd className="tabular max-w-[52%] text-right font-semibold text-[var(--ink)]">
-                {row.value}
-              </dd>
-            </div>
-          ))}
+          {recordRows.map((row) => {
+            const v = row.value.trim().toLowerCase();
+            const valClass =
+              v === 'yes'
+                ? 'text-[var(--ink-positive)]'
+                : v === 'no'
+                  ? 'text-[var(--danger-ink)]'
+                  : v === 'in process' || v === 'not sure'
+                    ? 'text-[var(--warn-ink)]'
+                    : row.label.toLowerCase().includes('rera')
+                      ? 'text-[var(--info-ink)]'
+                      : 'text-[var(--ink)]';
+            return (
+              <div
+                key={row.label}
+                className="flex items-baseline justify-between gap-4 py-3 text-[14px]"
+              >
+                <dt className="text-[var(--ink-subtle)]">{row.label}</dt>
+                <dd className={`tabular max-w-[52%] text-right font-semibold ${valClass}`}>
+                  {row.value}
+                </dd>
+              </div>
+            );
+          })}
         </dl>
       </section>
 
       {/* Quiet safety reminder + Report */}
       <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl bg-[var(--band)] p-5 text-[12.5px] leading-relaxed text-[var(--ink-muted)] sm:flex-row sm:items-center">
         <div className="flex items-start gap-2.5">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink)]" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn-ink)]" />
           <p>
             Never pay visit fees or token money before inspecting original deeds with your own lawyer.
           </p>
@@ -545,7 +561,7 @@ export const PlotDetailPage: React.FC = () => {
           id="detail-report-btn"
           type="button"
           onClick={() => openReport(plot.id)}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-semibold text-[var(--ink)] underline-offset-4 hover:underline"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-semibold text-[var(--danger-ink)] underline-offset-4 hover:underline"
         >
           <Flag className="h-3.5 w-3.5" />
           <span>Report</span>

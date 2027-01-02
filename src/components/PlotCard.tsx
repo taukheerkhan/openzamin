@@ -118,10 +118,10 @@ export const PlotCard: React.FC<PlotCardProps> = ({
                 )}
               </span>
               {plot.negotiable && (
-                <span className="text-[11.5px] font-medium text-[var(--ink-subtle)]">Neg.</span>
+                <span className="text-[11.5px] font-semibold text-[var(--ink-positive)]">Neg.</span>
               )}
             </div>
-            <span className="tabular text-[13px] font-semibold text-[var(--primary)]">
+            <span className="tabular text-[13px] font-semibold text-[var(--ink-positive)]">
               {plot.category === 'PG'
                 ? 'Monthly'
                 : formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
@@ -129,7 +129,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
           </div>
 
           {/* Clear readable headline */}
-          <h3 className="mt-2 line-clamp-2 text-[15.5px] leading-[1.38] font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--primary)]">
+          <h3 className="mt-2 line-clamp-2 text-[15.5px] leading-[1.38] font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--ink)]">
             {plot.title}
           </h3>
 
@@ -150,9 +150,9 @@ export const PlotCard: React.FC<PlotCardProps> = ({
           <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
             <span
               title="Self-declared authority/zoning status — verify independently before paying any advance"
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--accent-earth-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent-earth)]"
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--accent-earth-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ink-muted)]"
             >
-              <Shield className="h-3 w-3 shrink-0" />
+              <Shield className="h-3 w-3 shrink-0 text-[var(--ink-positive)]" />
               <span className="truncate">{approval}</span>
             </span>
 

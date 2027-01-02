@@ -20,19 +20,21 @@
   --primary-ink: #ffffff;
   --accent-earth: #111111;
   --accent-earth-soft: #f2f2f2;
-  --warn-ink: #111111;
-  --warn-bg: #f2f2f2;
-  --danger-ink: #111111;
-  --danger-bg: #f2f2f2;
-  --info-ink: #4a4a4a;
-  --info-bg: #f2f2f2;
+  /* Semantic font-only colors (surfaces stay calm monochrome) */
+  --ink-positive: #15803d;
+  --warn-ink: #a16207;
+  --warn-bg: #f4f4f4;
+  --danger-ink: #b91c1c;
+  --danger-bg: #f4f4f4;
+  --info-ink: #1d4ed8;
+  --info-bg: #f4f4f4;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
 }
 
 .dark {
-  /* Inverted strict 3-color system: Black, White, and Neutral Gray */
+  /* Inverted monochrome surfaces with high-contrast semantic font colors */
   --bg: #0c0c0c;
   --band: #161616;
   --surface: #1a1a1a;
@@ -49,12 +51,14 @@
   --primary-ink: #111111;
   --accent-earth: #ffffff;
   --accent-earth-soft: #262626;
-  --warn-ink: #ffffff;
-  --warn-bg: #262626;
-  --danger-ink: #ffffff;
-  --danger-bg: #262626;
-  --info-ink: #d4d4d4;
-  --info-bg: #262626;
+  /* Semantic font-only colors for dark mode */
+  --ink-positive: #4ade80;
+  --warn-ink: #fbbf24;
+  --warn-bg: #242424;
+  --danger-ink: #f87171;
+  --danger-bg: #242424;
+  --info-ink: #60a5fa;
+  --info-bg: #242424;
 }
 
 html {

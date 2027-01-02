@@ -183,7 +183,19 @@ export const AuthPage: React.FC = () => {
             </div>
             {mode === 'signup' && password.length > 0 && (
               <p className="mt-1 text-[11px] text-[var(--ink-subtle)]">
-                Strength: <strong className="text-[var(--ink)]">{strength.label}</strong> — {strength.hint}
+                Strength:{' '}
+                <strong
+                  className={
+                    strength.label === 'Strong'
+                      ? 'text-[var(--ink-positive)]'
+                      : strength.label === 'Fair' || strength.label === 'Medium' || strength.label === 'Good'
+                        ? 'text-[var(--warn-ink)]'
+                        : 'text-[var(--danger-ink)]'
+                  }
+                >
+                  {strength.label}
+                </strong>{' '}
+                — {strength.hint}
               </p>
             )}
           </div>

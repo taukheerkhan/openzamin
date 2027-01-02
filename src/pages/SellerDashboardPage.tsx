@@ -26,23 +26,23 @@ import { downloadCsv } from '../utils/security';
 const STATUS_STYLE: Record<InquirySellerStatus, { label: string; className: string }> = {
   Pending: {
     label: 'New',
-    className: 'bg-[var(--ink)] text-[var(--bg)]',
+    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--warn-ink)]',
   },
   Approved: {
     label: 'Approved',
-    className: 'border border-[var(--ink)] text-[var(--ink)]',
+    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--info-ink)]',
   },
   'Number Shared': {
     label: 'Number shared',
-    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink)]',
+    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink-positive)]',
   },
   Contacted: {
     label: 'Contacted',
-    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink)]',
+    className: 'border border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink-positive)]',
   },
   Declined: {
     label: 'Declined',
-    className: 'bg-[var(--surface-alt)] text-[var(--ink-subtle)]',
+    className: 'bg-[var(--surface-alt)] text-[var(--danger-ink)]',
   },
 };
 
@@ -377,7 +377,7 @@ export const SellerDashboardPage: React.FC = () => {
             <div className="flex flex-wrap items-baseline gap-8 sm:gap-12">
               <div>
                 <p className="text-[12px] text-[var(--ink-subtle)]">Active</p>
-                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--ink)]">
+                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--ink-positive)]">
                   {metrics.activeCount}
                 </p>
               </div>
@@ -389,7 +389,7 @@ export const SellerDashboardPage: React.FC = () => {
               </div>
               <div>
                 <p className="text-[12px] text-[var(--ink-subtle)]">Phone requests</p>
-                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--ink)]">
+                <p className="tabular mt-0.5 text-[28px] font-bold leading-none text-[var(--info-ink)]">
                   {metrics.numberReqCount}
                 </p>
               </div>
@@ -540,7 +540,15 @@ export const SellerDashboardPage: React.FC = () => {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 text-[11.5px]">
-                          <span className="font-semibold uppercase tracking-[0.04em] text-[var(--ink)]">
+                          <span
+                            className={`font-semibold uppercase tracking-[0.04em] ${
+                              plot.status === 'Sold'
+                                ? 'text-[var(--ink-subtle)]'
+                                : plot.inquiriesPaused
+                                  ? 'text-[var(--warn-ink)]'
+                                  : 'text-[var(--ink-positive)]'
+                            }`}
+                          >
                             {plot.status === 'Sold'
                               ? 'Sold'
                               : plot.inquiriesPaused
@@ -654,9 +662,9 @@ export const SellerDashboardPage: React.FC = () => {
                                 deleteListing(plot.id);
                                 setOpenMenuId(null);
                               }}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium text-[var(--danger-ink)] hover:bg-[var(--surface-alt)]"
                             >
-                              <Trash2 className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+                              <Trash2 className="h-3.5 w-3.5 text-[var(--danger-ink)]" />
                               <span>Delete listing</span>
                             </button>
                           </div>
@@ -725,7 +733,15 @@ export const SellerDashboardPage: React.FC = () => {
                                       <span className="tabular text-[20px] font-bold text-[var(--ink)]">
                                         {formatInrCompact(lead.offerAmountInr)}
                                       </span>
-                                      <span className="ml-2 text-[12px] text-[var(--ink-subtle)]">
+                                      <span
+                                        className={`ml-2 text-[12px] font-medium ${
+                                          diff === null
+                                            ? 'text-[var(--ink-subtle)]'
+                                            : diff >= 0
+                                              ? 'text-[var(--ink-positive)]'
+                                              : 'text-[var(--warn-ink)]'
+                                        }`}
+                                      >
                                         {diff === 0
                                           ? 'At ask'
                                           : diff !== null && diff > 0
@@ -755,7 +771,7 @@ export const SellerDashboardPage: React.FC = () => {
                                   {lead.requestedNumber && (
                                     <>
                                       <span>·</span>
-                                      <span className="inline-flex items-center gap-1 font-semibold text-[var(--ink)]">
+                                      <span className="inline-flex items-center gap-1 font-semibold text-[var(--info-ink)]">
                                         <Phone className="h-3 w-3" />
                                         Phone requested
                                       </span>
@@ -839,7 +855,7 @@ export const SellerDashboardPage: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => blockBuyer(buyerKey)}
-                                      className="cursor-pointer hover:text-[var(--ink)]"
+                                      className="cursor-pointer hover:text-[var(--danger-ink)]"
                                     >
                                       Block
                                     </button>

@@ -162,7 +162,7 @@ export const ContactModal: React.FC = () => {
 
         {submittedRef ? (
           <div className="mt-5 rounded-xl bg-[var(--primary-soft)] p-5 text-center">
-            <CheckCircle2 className="mx-auto h-9 w-9 text-[var(--primary)]" />
+            <CheckCircle2 className="mx-auto h-9 w-9 text-[var(--ink-positive)]" />
             <h3 className="mt-2.5 text-base font-bold text-[var(--ink)]">
               Request sent to seller ({submittedRef})
             </h3>
@@ -439,7 +439,7 @@ export const ReportModal: React.FC = () => {
 
         {doneRef ? (
           <div className="mt-4 rounded-xl bg-[var(--surface-alt)] p-4 text-center">
-            <AlertTriangle className="mx-auto h-7 w-7 text-[var(--accent-earth)]" />
+            <AlertTriangle className="mx-auto h-7 w-7 text-[var(--warn-ink)]" />
             <p className="mt-2 text-sm font-bold text-[var(--ink)]">
               Report logged ({doneRef})
             </p>

@@ -29,8 +29,8 @@ type BuyerTab = 'saved' | 'requests' | 'alerts' | 'recent' | 'security';
 const STATUS_BADGE: Record<InquirySellerStatus, string> = {
   Pending: 'bg-[var(--warn-bg)] text-[var(--warn-ink)]',
   Approved: 'bg-[var(--info-bg)] text-[var(--info-ink)]',
-  'Number Shared': 'bg-[var(--primary-soft)] text-[var(--primary)]',
-  Contacted: 'bg-[var(--primary-soft)] text-[var(--primary)]',
+  'Number Shared': 'bg-[var(--primary-soft)] text-[var(--ink-positive)]',
+  Contacted: 'bg-[var(--primary-soft)] text-[var(--ink-positive)]',
   Declined: 'bg-[var(--danger-bg)] text-[var(--danger-ink)]',
 };
 
@@ -616,7 +616,7 @@ export const BuyerHubPage: React.FC = () => {
                       />
                     </div>
                     {passMsg && (
-                      <p className={`text-xs font-semibold ${passMsg.ok ? 'text-[var(--primary)]' : 'text-[var(--danger-ink)]'}`}>
+                      <p className={`text-xs font-semibold ${passMsg.ok ? 'text-[var(--ink-positive)]' : 'text-[var(--danger-ink)]'}`}>
                         {passMsg.text}
                       </p>
                     )}

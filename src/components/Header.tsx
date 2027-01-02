@@ -92,7 +92,7 @@ export const Header: React.FC = () => {
                   onClick={logout}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--danger-ink)]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
