@@ -12,8 +12,8 @@ export const Footer: React.FC = () => {
           <div className="max-w-sm">
             <Logo size="sm" />
             <p className="mt-3 text-[12.5px] leading-relaxed text-[var(--ink-subtle)]">
-              A calm, direct marketplace exclusively for plots and open land across India. Zero
-              brokerage, zero forced upgrades, and masked phone requests.
+              A calm, direct marketplace for plots, flats, projects, layouts, PG, and land across
+              India. Zero brokerage, zero forced upgrades, and private contact requests.
             </p>
           </div>
 
@@ -22,12 +22,12 @@ export const Footer: React.FC = () => {
             <ul className="mt-3 space-y-2.5 text-[var(--ink-subtle)]">
               <li>
                 <button type="button" onClick={() => navigate('plots')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Explore Plots
+                  Explore Listings
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => navigate('buyer')} className="cursor-pointer hover:text-[var(--ink)]">
-                  Saved Plots &amp; Alerts
+                  Saved &amp; Alerts
                 </button>
               </li>
             </ul>
@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
                   </li>
                   <li>
                     <button type="button" onClick={() => navigate('post')} className="cursor-pointer hover:text-[var(--ink)]">
-                      Post a Plot Free
+                      Post a Listing Free
                     </button>
                   </li>
                 </>
@@ -83,13 +83,13 @@ export const Footer: React.FC = () => {
 
         <p className="mt-10 border-t border-[var(--border)] pt-6 text-[11.5px] leading-relaxed text-[var(--ink-subtle)]">
           OpenZamin acts solely as a passive listing interface under the principles of Section 79 of
-          India’s IT Act, 2000. We do not own, broker, inspect, or legally verify any plot or title
-          deed. All document fields are self-declared by sellers. Static GitHub Pages edition stores
-          accounts, new listings, and enquiries locally in your browser.
+          India’s IT Act, 2000. We do not own, broker, inspect, or legally verify any property or
+          title deed. All document fields are self-declared by sellers. Static GitHub Pages edition
+          stores accounts, new listings, and enquiries locally in your browser.
         </p>
 
         <div className="mt-4 flex flex-col items-start justify-between gap-1 text-[11.5px] text-[var(--ink-subtle)] sm:flex-row sm:items-center">
-          <span>© {new Date().getFullYear()} OpenZamin · Plots &amp; Land across India</span>
+          <span>© {new Date().getFullYear()} OpenZamin · Property &amp; Land across India</span>
           <span>Zero brokerage · Direct owner contact</span>
         </div>
       </div>

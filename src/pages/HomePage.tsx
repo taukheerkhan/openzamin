@@ -119,7 +119,7 @@ export const HomePage: React.FC = () => {
           {
             id: 'manage',
             title: 'Your Account',
-            subtitle: 'Manage your listings, saved land & alerts',
+            subtitle: 'Manage your listings, saved properties & alerts',
             tiles: [
               { id: 'pm-seller', label: 'My Listings', hint: 'Enquiries', icon: Building2, onClick: () => navigate('seller') },
               { id: 'pm-post', label: 'Post Listing', hint: 'List free', icon: Plus, onClick: () => navigate('post') },
@@ -138,10 +138,10 @@ export const HomePage: React.FC = () => {
       <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] pb-10 pt-8 sm:pb-14 sm:pt-14">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] sm:text-[48px]">
-            Direct land &amp; plots across India.
+            Direct property &amp; land across India.
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--ink-subtle)] sm:text-[17px]">
-            All 28 states &amp; 8 union territories. Clear specs, zero broker spam, and private owner contact.
+            Plots, flats, projects, layouts, PG, and farmland across all 28 states &amp; 8 UTs — zero broker spam, private owner contact.
           </p>
 
           {/* Elevated pill search bar covering all 28 States + 8 UTs */}
