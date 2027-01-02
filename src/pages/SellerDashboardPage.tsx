@@ -494,7 +494,7 @@ export const SellerDashboardPage: React.FC = () => {
                 onClick={() => navigate('post')}
                 className="mt-6 h-9 cursor-pointer rounded-full bg-[var(--primary)] px-6 text-[13px] font-semibold text-[var(--primary-ink)]"
               >
-                Post a Plot Free
+                Post Listing Free
               </button>
             </div>
           ) : (

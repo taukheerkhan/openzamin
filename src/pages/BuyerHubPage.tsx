@@ -127,7 +127,7 @@ export const BuyerHubPage: React.FC = () => {
     const maxPriceInr = Number.isFinite(maxNum) && maxNum > 0 ? Math.round(maxNum) : null;
     const autoLabel = [
       alertState === 'All' ? 'All India' : alertState,
-      alertCat === 'All' ? 'All Plots' : alertCat,
+      alertCat === 'All' ? 'All Categories' : alertCat,
       maxPriceInr ? `Under ${formatInrCompact(maxPriceInr)}` : 'Any budget',
     ].join(' · ');
     addSavedSearch(alertLabel.trim() || autoLabel, {
@@ -158,83 +158,94 @@ export const BuyerHubPage: React.FC = () => {
   ];
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
-            Buyer Hub
-          </span>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-            {currentUser ? 'Your Shortlist & Requests' : 'Buyer Shortlist & Due-Diligence Hub'}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Track saved plots, run your personal pre-token checklist, check seller replies, and manage search alerts.
-          </p>
-        </div>
+    <main className="w-full pb-16">
+      <section className="w-full border-b border-[var(--border)] bg-[var(--bg)] py-8 sm:py-10">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[34px]">
+                {currentUser ? 'Your Shortlist & Requests' : 'Saved & Shortlist'}
+              </h1>
+              <p className="mt-1 text-[14px] text-[var(--ink-subtle)]">
+                Track saved listings, pre-token checklists, replies, and search alerts.
+              </p>
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {!currentUser && (
-            <button
-              type="button"
-              onClick={() => navigate('login')}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-xs font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>Sign In / Demo Buyer</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => navigate('seller')}
-            className="inline-flex h-9 cursor-pointer items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-          >
-            Switch to Seller Hub →
-          </button>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="no-scrollbar mt-6 flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] pb-2">
-        {tabs.map((t) => {
-          const active = tab === t.id;
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              id={`buyer-tab-${t.id}`}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
-                active
-                  ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
-                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{t.label}</span>
-              {t.count !== undefined && (
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/25' : 'bg-[var(--surface-alt)] text-[var(--ink-subtle)]'}`}>
-                  {t.count}
-                </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {!currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('login')}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primary)] px-5 text-[13px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>Sign in</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate('seller')}
+                  className="inline-flex h-9 cursor-pointer items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[12.5px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                >
+                  My Listings
+                </button>
               )}
-            </button>
-          );
-        })}
-      </div>
+            </div>
+          </div>
 
-      {/* TAB 1: SAVED PLOTS + PER-PLOT PRE-TOKEN CHECKLIST */}
+          {/* Clean tabs */}
+          <div className="no-scrollbar mt-7 flex items-center gap-1.5 overflow-x-auto">
+            {tabs.map((t) => {
+              const active = tab === t.id;
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  id={`buyer-tab-${t.id}`}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                      : 'text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{t.label}</span>
+                  {t.count !== undefined && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${
+                        active
+                          ? 'bg-[var(--primary-ink)]/18 text-[var(--primary-ink)]'
+                          : 'bg-[var(--surface-alt)] text-[var(--ink-subtle)]'
+                      }`}
+                    >
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
+      {/* TAB 1: SAVED LISTINGS + PER-LISTING PRE-TOKEN CHECKLIST */}
       {tab === 'saved' && (
-        <section className="mt-6">
+        <section>
           {savedPlots.length === 0 ? (
-            <div className="soft-card rounded-2xl p-12 text-center">
-              <p className="text-sm font-semibold text-[var(--ink)]">No saved plots yet</p>
-              <p className="mt-1 text-xs text-[var(--ink-muted)]">Tap the heart icon on any plot to shortlist and track your due-diligence checklist.</p>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center">
+              <p className="text-[15px] font-semibold text-[var(--ink)]">No saved listings yet</p>
+              <p className="mt-1 text-[13px] text-[var(--ink-subtle)]">
+                Tap the heart icon on any listing to shortlist and track your due-diligence checklist.
+              </p>
               <button
                 type="button"
                 onClick={() => navigate('plots')}
-                className="mt-4 cursor-pointer rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-[var(--primary-ink)]"
+                className="mt-5 h-9 cursor-pointer rounded-full bg-[var(--primary)] px-5 text-[12.5px] font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
               >
-                Browse Plots
+                Explore Listings
               </button>
             </div>
           ) : (
@@ -700,6 +711,7 @@ export const BuyerHubPage: React.FC = () => {
           </div>
         </section>
       )}
+      </div>
     </main>
   );
 };

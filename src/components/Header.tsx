@@ -149,13 +149,16 @@ export const Header: React.FC = () => {
                 id={tab.id}
                 type="button"
                 onClick={() => navigate(tab.target)}
-                className={`flex min-h-[58px] cursor-pointer flex-col items-center justify-center gap-1 text-[11.5px] transition-colors ${
+                className={`relative flex min-h-[58px] cursor-pointer flex-col items-center justify-center gap-1 text-[11.5px] transition-colors ${
                   active
-                    ? 'font-semibold text-[var(--primary)]'
+                    ? 'font-semibold text-[var(--ink)]'
                     : 'font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)]'
                 }`}
               >
-                <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.2 : 1.8} />
+                {active && (
+                  <span className="absolute inset-x-5 top-0 h-[2px] rounded-b-full bg-[var(--ink)]" />
+                )}
+                <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.25 : 1.75} />
                 <span>{tab.label}</span>
               </button>
             );

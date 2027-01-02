@@ -194,10 +194,10 @@ export const PlotsPage: React.FC = () => {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h1 className="font-display text-[26px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
-                {filters.category === 'All' ? 'Explore Land' : getLandTerms(filters.category).plural}
+                {filters.category === 'All' ? 'Explore Listings' : getLandTerms(filters.category).plural}
               </h1>
               <p className="mt-0.5 text-[13.5px] text-[var(--ink-subtle)]">
-                Browse direct land listings by city, budget, and authority approval
+                Browse plots, flats, projects, layouts, PG, and land by city and approval
               </p>
             </div>
 
@@ -293,7 +293,7 @@ export const PlotsPage: React.FC = () => {
                 id="toggle-more-filters"
                 type="button"
                 onClick={() => setShowMoreFilters((v) => !v)}
-                className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold transition-colors ${
+                className={`inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold transition-colors lg:w-auto ${
                   showMoreFilters || activeChips.length > 0
                     ? 'bg-[var(--primary)] text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]'
                     : 'bg-[var(--surface-alt)] text-[var(--ink)] hover:bg-[var(--border)]'
@@ -302,7 +302,7 @@ export const PlotsPage: React.FC = () => {
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>Filters</span>
                 {activeChips.length > 0 && (
-                  <span className="ml-0.5 rounded-full bg-white/25 px-1.5 text-[11px] font-bold">
+                  <span className="ml-0.5 rounded-full bg-[var(--primary-ink)]/18 px-1.5 text-[11px] font-bold text-[var(--primary-ink)]">
                     {activeChips.length}
                   </span>
                 )}

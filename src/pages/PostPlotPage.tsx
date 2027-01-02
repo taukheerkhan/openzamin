@@ -268,7 +268,7 @@ export const PostPlotPage: React.FC = () => {
             onClick={() => navigate('plots')}
             className="h-10 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-[13.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
           >
-            Explore plots
+            Explore Listings
           </button>
         </div>
       </main>
@@ -278,18 +278,18 @@ export const PostPlotPage: React.FC = () => {
   return (
     <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-          Post a plot — free, zero upsells
+        <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-3xl">
+          Post a listing — free, zero upsells
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+        <p className="mt-1.5 text-sm text-[var(--ink-subtle)]">
           No paid packages, no spam calls asking you to upgrade. Your phone number stays private.
         </p>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 rounded-xl bg-[var(--primary-soft)] px-4 py-2.5 text-xs font-medium text-[var(--primary)]">
-        <Lock className="h-4 w-4 shrink-0" />
+      <div className="mt-4 flex items-center gap-2 rounded-xl bg-[var(--band)] px-4 py-2.5 text-xs font-medium text-[var(--ink-muted)]">
+        <Lock className="h-4 w-4 shrink-0 text-[var(--ink)]" />
         <span>
-          Built-in guards check for duplicate survey numbers, accidental phone leaks, and unusual ₹/sq.ft rates.
+          Built-in guards check for duplicate survey references, accidental phone leaks, and unusual rates.
         </span>
       </div>
 

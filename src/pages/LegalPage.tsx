@@ -52,7 +52,7 @@ export const LegalPage: React.FC = () => {
           Safety, Intermediary Terms &amp; Grievance Redressal
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-          OpenZamin is built to keep plot discovery open and direct — without brokerage, escrow, or
+          OpenZamin is built to keep property &amp; land discovery open and direct — without brokerage, escrow, or
           platform-level legal endorsement. Every transaction happens strictly between buyer and seller.
         </p>
       </div>
@@ -78,7 +78,7 @@ export const LegalPage: React.FC = () => {
             </h2>
           </div>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
-            <li>OpenZamin is solely a neutral listing interface where third-party users post plots and open land.</li>
+            <li>OpenZamin is solely a neutral listing interface where third-party users post properties and open land.</li>
             <li>We do <strong>not</strong> act as a real-estate agent, broker, promoter, escrow holder, or legal verifier.</li>
             <li>Labels such as “Title deed available”, “EC ready”, or “NA converted” are <strong>100% self-declared by the seller</strong> and are never endorsed or guaranteed by OpenZamin.</li>
             <li>We do not collect token amounts, booking fees, commissions, or visit charges. Any dispute, title defect, double sale, boundary issue, or payment loss is strictly between buyer and seller.</li>
@@ -114,7 +114,7 @@ export const LegalPage: React.FC = () => {
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
             <li><strong>What is active in this browser build:</strong> Content Security Policy (CSP), <code className="font-mono text-xs">no-referrer</code> meta policy, Web Crypto salted SHA-256 password hashing, 5-attempt login lockout (30s), masked phone previews, phone/email leak blocking inside public text, MIME + 3 MB image upload checks, formula-safe CSV exports, and action rate limits.</li>
             <li><strong>Honest static-hosting limitation:</strong> Because this site is deployed statically on GitHub Pages, there is no backend database, server-side session token, SMS OTP, or multi-user access control. Data stays in your own browser’s <code className="font-mono text-xs">localStorage</code>. Before real-money public launch, connect an HTTPS API with server auth, database row-level security, KYC/OTP, and legal counsel review.</li>
-            <li><strong>Data control (DPDP Act principles):</strong> Export, import, reset, or delete your local account anytime under <strong>Buyer Hub → Account &amp; Backup</strong>.</li>
+            <li><strong>Data control (DPDP Act principles):</strong> Export, import, reset, or delete your local account anytime under <strong>Saved → Account &amp; Backup</strong>.</li>
           </ul>
         </section>
 

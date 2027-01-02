@@ -123,7 +123,7 @@ export const ContactModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-4"
       onClick={closeContact}
       role="dialog"
       aria-modal="true"
@@ -169,19 +169,19 @@ export const ContactModal: React.FC = () => {
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--ink-muted)]">
               Your interest{validOffer ? ` (${formatInrCompact(validOffer)} offer)` : ''}
               {requestedNumber ? ' and number request' : ''} now appears in the{' '}
-              <strong>Seller Hub</strong> right under this plot, and in your{' '}
-              <strong>Buyer Hub → Sent Requests</strong>.
+              <strong>My Listings</strong> right under this listing, and in{' '}
+              <strong>Saved → Sent Requests</strong>.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   closeContact();
-                  navigate('seller');
+                  navigate('buyer');
                 }}
-                className="cursor-pointer rounded-full border border-[var(--primary)] px-4 py-2 text-xs font-bold text-[var(--primary)]"
+                className="cursor-pointer rounded-full border border-[var(--border-strong)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
               >
-                View in Seller Hub
+                View Sent Requests
               </button>
               <button
                 type="button"
@@ -444,7 +444,7 @@ export const ReportModal: React.FC = () => {
               Report logged ({doneRef})
             </p>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Listings auto-hide after 3 community flags. View status in Buyer Hub → Account &amp; Backup.
+              Listings auto-hide after 3 community flags. View status in Saved → Account &amp; Backup.
             </p>
             <button
               type="button"

@@ -44,8 +44,8 @@ export const PlotCard: React.FC<PlotCardProps> = ({
       onMouseLeave={() => onHover?.(null)}
       className={`group flex flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] transition-all duration-200 ${
         highlighted
-          ? 'border-[var(--primary)] shadow-md'
-          : 'border-[var(--border)] hover:border-[var(--border-strong)] hover:shadow-[0_12px_30px_-18px_rgba(26,25,23,0.2)]'
+          ? 'border-[var(--ink)] shadow-md'
+          : 'border-[var(--border)] hover:border-[var(--border-strong)] hover:shadow-[0_12px_30px_-18px_rgba(0,0,0,0.18)]'
       }`}
     >
       {/* Clean 16:10 photo with single status/owner tag and save heart */}
@@ -78,7 +78,7 @@ export const PlotCard: React.FC<PlotCardProps> = ({
         <span
           className={`pointer-events-none absolute top-3 left-3 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${
             plot.status === 'Sold'
-              ? 'bg-[#1a1917] text-white'
+              ? 'bg-[#111111] text-white'
               : isOwner
                 ? 'bg-[#111111] text-white'
                 : 'bg-white text-[#111111] shadow-xs'

@@ -567,7 +567,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const listings = prev.listings.map((p) =>
           p.id === id ? { ...p, savesCount: Math.max(0, p.savesCount + (exists ? -1 : 1)) } : p,
         );
-        showToast(exists ? 'Removed from saved plots' : 'Saved to Buyer Hub shortlist', 'info');
+        showToast(exists ? 'Removed from Saved' : 'Saved to shortlist', 'info');
         return { ...prev, savedIds, listings };
       });
     },
@@ -651,7 +651,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         ...prev,
         savedSearches: [entry, ...prev.savedSearches],
       }));
-      showToast('Search alert saved to Buyer Hub', 'success');
+      showToast('Search alert saved to Saved', 'success');
     },
     [showToast],
   );
@@ -694,7 +694,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         isUserCreated: true,
       };
       setState((prev) => ({ ...prev, listings: [created, ...prev.listings] }));
-      showToast('Plot published to OpenZamin & Seller Hub', 'success');
+      showToast('Listing published to OpenZamin', 'success');
       return created;
     },
     [state.currentUserId, currentUser, showToast],
@@ -854,7 +854,7 @@ export const OpenZaminProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         ...prev,
         blockedBuyers: prev.blockedBuyers.includes(clean) ? prev.blockedBuyers : [...prev.blockedBuyers, clean],
       }));
-      showToast('Buyer blocked from your Seller Hub view', 'warn');
+      showToast('Buyer blocked from My Listings', 'warn');
     },
     [showToast],
   );
