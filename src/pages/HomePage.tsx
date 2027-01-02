@@ -12,7 +12,6 @@ import {
   Home,
   IndianRupee,
   Layers,
-  LayoutGrid,
   Map as MapIcon,
   MapPin,
   Plus,
@@ -99,7 +98,6 @@ export const HomePage: React.FC = () => {
         { id: 'home-cat-farmhouse', label: 'Farmhouse', hint: 'Estate land', icon: Trees, onClick: () => openCategory('Farmhouse') },
         { id: 'home-cat-commercial', label: 'Commercial', hint: 'Business sites', icon: Store, onClick: () => openCategory('Commercial') },
         { id: 'home-cat-industrial', label: 'Industrial', hint: 'Land parcels', icon: Factory, onClick: () => openCategory('Industrial') },
-        { id: 'home-cat-all', label: 'All', hint: 'Browse all', icon: LayoutGrid, onClick: () => openCategory('All') },
       ],
     },
     {
@@ -278,20 +276,32 @@ export const HomePage: React.FC = () => {
             aria-labelledby={`group-${group.id}`}
             className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7"
           >
-            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
-              <h2
-                id={`group-${group.id}`}
-                className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]"
-              >
-                {group.title}
-              </h2>
-              <p className="text-[13px] text-[var(--ink-subtle)]">{group.subtitle}</p>
+            <div className="flex items-baseline justify-between gap-3">
+              <div>
+                <h2
+                  id={`group-${group.id}`}
+                  className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]"
+                >
+                  {group.title}
+                </h2>
+                <p className="mt-0.5 text-[13px] text-[var(--ink-subtle)]">{group.subtitle}</p>
+              </div>
+              {group.id === 'property-types' && (
+                <button
+                  id="home-cat-all"
+                  type="button"
+                  onClick={() => openCategory('All')}
+                  className="shrink-0 cursor-pointer text-[12.5px] font-semibold text-[var(--ink)] underline-offset-4 hover:underline"
+                >
+                  View all
+                </button>
+              )}
             </div>
 
             <div
-              className={`mt-5 grid gap-2.5 sm:gap-3 ${
-                group.tiles.length === 10
-                  ? 'grid-cols-2 sm:grid-cols-5'
+              className={`mt-5 grid gap-2 sm:gap-3 ${
+                group.tiles.length === 9
+                  ? 'grid-cols-3'
                   : group.tiles.length === 5
                     ? 'grid-cols-3 sm:grid-cols-5'
                     : 'grid-cols-3 sm:grid-cols-6'
@@ -305,12 +315,12 @@ export const HomePage: React.FC = () => {
                     id={tile.id}
                     type="button"
                     onClick={tile.onClick}
-                    className="group flex cursor-pointer flex-col items-center rounded-2xl border border-transparent px-2 py-3.5 text-center transition-all hover:border-[var(--border)] hover:bg-[var(--surface-alt)]"
+                    className="group flex cursor-pointer flex-col items-center rounded-2xl border border-transparent px-1 py-3.5 text-center transition-all hover:border-[var(--border)] hover:bg-[var(--surface-alt)] sm:px-2"
                   >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--primary)]/12 bg-[var(--primary-soft)] text-[var(--primary)] transition-transform duration-150 group-hover:scale-105 sm:h-14 sm:w-14">
-                      <Icon className="h-[22px] w-[22px]" strokeWidth={1.85} />
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--primary)]/12 bg-[var(--primary-soft)] text-[var(--primary)] transition-transform duration-150 group-hover:scale-105 sm:h-14 sm:w-14">
+                      <Icon className="h-[21px] w-[21px] sm:h-[22px] sm:w-[22px]" strokeWidth={1.85} />
                     </span>
-                    <span className="mt-2.5 text-[12.5px] font-semibold leading-tight text-[var(--ink)] sm:text-[13px]">
+                    <span className="mt-2.5 text-[11.5px] font-semibold leading-tight text-[var(--ink)] sm:text-[13px]">
                       {tile.label}
                     </span>
                     <span className="mt-0.5 hidden text-[11.5px] leading-tight text-[var(--ink-subtle)] sm:block">

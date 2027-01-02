@@ -99,53 +99,176 @@ export const PlotDetailPage: React.FC = () => {
     }
   };
 
-  const essentialRows: Array<{ label: string; value: string; note?: string }> = [
-    { label: 'Land type', value: terms.label },
-    {
+  const utilitiesText =
+    plot.waterAvailable && plot.electricityAvailable
+      ? 'Water & electricity'
+      : plot.electricityAvailable
+        ? 'Electricity nearby'
+        : plot.waterAvailable
+          ? 'Water access'
+          : 'Verify on site';
+
+  const settingText = `${plot.cornerPlot ? terms.settingCorner : terms.settingStandard} · ${plot.openSides}-side open`;
+
+  const essentialRows: Array<{ label: string; value: string; note?: string }> = (() => {
+    const areaRow = {
       label: terms.areaLabel,
       value: formatArea(plot.areaSqFt, displayUnit),
       note: displayUnit !== 'sqft' ? `${plot.areaSqFt.toLocaleString('en-IN')} sq.ft` : undefined,
-    },
-    { label: 'Dimensions', value: plot.dimensions },
-    { label: 'Road access', value: `${plot.roadWidthFt} ft wide` },
-    { label: 'Facing', value: plot.facing },
-    {
-      label: 'Layout / setting',
-      value: `${plot.cornerPlot ? terms.settingCorner : terms.settingStandard} · ${plot.openSides}-side open`,
-      note: plot.gatedLayout ? 'Gated layout' : undefined,
-    },
-    {
-      label: 'Boundary',
-      value: plot.boundaryWall ? 'Walled / Fenced' : 'Open markers',
-    },
-    {
-      label: 'Utilities',
-      value:
-        plot.waterAvailable && plot.electricityAvailable
-          ? 'Water & electricity'
-          : plot.electricityAvailable
-            ? 'Electricity nearby'
-            : plot.waterAvailable
-              ? 'Water access'
-              : 'Verify on site',
-    },
-    { label: 'Authority / zoning', value: approvalClean || 'Self-declared' },
-    { label: terms.refLabel, value: plot.surveyPlotNo },
-  ];
+    };
 
-  const recordRows: Array<{ label: string; value: string }> = [
-    { label: 'Title / Mother Deed copies', value: plot.docs.titleDeedAvailable },
-    { label: 'Encumbrance Certificate (EC)', value: plot.docs.encumbranceCert },
-    { label: 'NA / Land Conversion', value: plot.docs.landUseConverted },
-    {
-      label: stateInfo?.landRecordLabel ?? 'State Land Record (Khata / 7-12 / Patta)',
-      value: plot.docs.localRecordStatus,
-    },
-    { label: 'Authority / zoning (self-declared)', value: approvalClean || 'Not specified' },
-    ...(plot.docs.reraNumber
-      ? [{ label: 'RERA No. (self-declared)', value: plot.docs.reraNumber }]
-      : []),
-  ];
+    switch (plot.category) {
+      case 'PG':
+        return [
+          { label: 'Property type', value: terms.label },
+          areaRow,
+          { label: 'Room / sharing', value: plot.dimensions },
+          { label: 'Facing', value: plot.facing },
+          { label: 'Utilities', value: utilitiesText },
+          { label: 'Building / ref', value: plot.surveyPlotNo },
+        ];
+      case 'Flat/Apartment':
+        return [
+          { label: 'Property type', value: terms.label },
+          areaRow,
+          { label: 'Configuration / floor', value: plot.dimensions },
+          { label: 'Facing', value: plot.facing },
+          {
+            label: 'Unit position',
+            value: settingText,
+            note: plot.gatedLayout ? 'Gated community' : undefined,
+          },
+          { label: 'Utilities', value: utilitiesText },
+          { label: 'OC / municipal approval', value: approvalClean || 'Self-declared' },
+          { label: terms.refLabel, value: plot.surveyPlotNo },
+        ];
+      case 'Projects':
+        return [
+          { label: 'Property type', value: terms.label },
+          areaRow,
+          { label: 'Configurations', value: plot.dimensions },
+          { label: 'Road access', value: `${plot.roadWidthFt} ft wide` },
+          { label: 'Facing', value: plot.facing },
+          { label: 'Project type', value: plot.gatedLayout ? 'Gated township' : terms.settingStandard },
+          { label: 'Utilities', value: utilitiesText },
+          { label: 'Sanction / authority', value: approvalClean || 'Self-declared' },
+          { label: terms.refLabel, value: plot.surveyPlotNo },
+        ];
+      case 'Layouts':
+        return [
+          { label: 'Property type', value: terms.label },
+          areaRow,
+          { label: 'Site dimensions', value: plot.dimensions },
+          { label: 'Road access', value: `${plot.roadWidthFt} ft wide` },
+          { label: 'Facing', value: plot.facing },
+          {
+            label: 'Layout setting',
+            value: settingText,
+            note: plot.gatedLayout ? 'Gated layout' : undefined,
+          },
+          { label: 'Boundary', value: plot.boundaryWall ? 'Walled / Fenced' : 'Demarcated pegs' },
+          { label: 'Utilities', value: utilitiesText },
+          { label: 'Layout approval', value: approvalClean || 'Self-declared' },
+          { label: terms.refLabel, value: plot.surveyPlotNo },
+        ];
+      case 'Farmland':
+        return [
+          { label: 'Land type', value: terms.label },
+          areaRow,
+          { label: 'Shape / dimensions', value: plot.dimensions },
+          { label: 'Road access', value: `${plot.roadWidthFt} ft wide` },
+          { label: 'Facing', value: plot.facing },
+          { label: 'Fencing / boundary', value: plot.boundaryWall ? 'Fenced / Walled' : 'Open farm boundary' },
+          { label: 'Water & power', value: utilitiesText },
+          { label: 'Land use / zoning', value: approvalClean || 'Agricultural land' },
+          { label: terms.refLabel, value: plot.surveyPlotNo },
+        ];
+      default:
+        return [
+          { label: plot.category === 'Residential' || plot.category === 'Farmhouse' ? 'Land type' : 'Property type', value: terms.label },
+          areaRow,
+          { label: 'Dimensions', value: plot.dimensions },
+          { label: 'Road access', value: `${plot.roadWidthFt} ft wide` },
+          { label: 'Facing', value: plot.facing },
+          {
+            label: 'Layout / setting',
+            value: settingText,
+            note: plot.gatedLayout ? 'Gated layout' : undefined,
+          },
+          { label: 'Boundary', value: plot.boundaryWall ? 'Walled / Fenced' : 'Open markers' },
+          { label: 'Utilities', value: utilitiesText },
+          { label: 'Authority / zoning', value: approvalClean || 'Self-declared' },
+          { label: terms.refLabel, value: plot.surveyPlotNo },
+        ];
+    }
+  })();
+
+  const stateRecordLabel = stateInfo?.landRecordLabel ?? 'State Land Record (Khata / 7-12 / Patta)';
+  const reraRow = plot.docs.reraNumber
+    ? [{ label: 'RERA No. (self-declared)', value: plot.docs.reraNumber }]
+    : [];
+
+  const recordRows: Array<{ label: string; value: string }> = (() => {
+    switch (plot.category) {
+      case 'PG':
+        return [
+          { label: 'Owner / property record claimed', value: plot.docs.titleDeedAvailable },
+          { label: 'Municipal / building record', value: plot.docs.localRecordStatus },
+          { label: 'Building / zoning status', value: approvalClean || 'Not specified' },
+        ];
+      case 'Flat/Apartment':
+        return [
+          { label: 'Sale / Title Deed copies', value: plot.docs.titleDeedAvailable },
+          { label: 'Encumbrance Certificate (EC)', value: plot.docs.encumbranceCert },
+          { label: 'Khata / Municipal Tax Record', value: plot.docs.localRecordStatus },
+          { label: 'OC / Building approval', value: approvalClean || 'Not specified' },
+          ...reraRow,
+        ];
+      case 'Projects':
+        return [
+          ...reraRow,
+          { label: 'Sanction / authority approval', value: approvalClean || 'Not specified' },
+          { label: 'Mother / Title Deed copies', value: plot.docs.titleDeedAvailable },
+          { label: 'Encumbrance Certificate (EC)', value: plot.docs.encumbranceCert },
+          { label: 'NA / Land Conversion', value: plot.docs.landUseConverted },
+          { label: stateRecordLabel, value: plot.docs.localRecordStatus },
+        ];
+      case 'Layouts':
+        return [
+          { label: 'Layout approval / release order', value: approvalClean || 'Not specified' },
+          ...reraRow,
+          { label: 'Mother / Title Deed copies', value: plot.docs.titleDeedAvailable },
+          { label: 'Encumbrance Certificate (EC)', value: plot.docs.encumbranceCert },
+          { label: 'NA / Land Conversion', value: plot.docs.landUseConverted },
+          { label: stateRecordLabel, value: plot.docs.localRecordStatus },
+        ];
+      case 'Farmland':
+        return [
+          { label: stateRecordLabel, value: plot.docs.localRecordStatus },
+          { label: 'Title / Sale Deed copies', value: plot.docs.titleDeedAvailable },
+          { label: 'Encumbrance Certificate (EC)', value: plot.docs.encumbranceCert },
+          { label: 'Agricultural / Conversion status', value: plot.docs.landUseConverted },
+          { label: 'Zoning / land-use note', value: approvalClean || 'Not specified' },
+        ];
+      default:
+        return [
+          { label: 'Title / Mother Deed copies', value: plot.docs.titleDeedAvailable },
+          { label: 'Encumbrance Certificate (EC)', value: plot.docs.encumbranceCert },
+          {
+            label:
+              plot.category === 'Commercial'
+                ? 'Commercial / NA Conversion'
+                : plot.category === 'Industrial'
+                  ? 'Industrial / NA Conversion'
+                  : 'NA / Land Conversion',
+            value: plot.docs.landUseConverted,
+          },
+          { label: stateRecordLabel, value: plot.docs.localRecordStatus },
+          { label: 'Authority / zoning (self-declared)', value: approvalClean || 'Not specified' },
+          ...reraRow,
+        ];
+    }
+  })();
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 pb-16 sm:px-6">
@@ -386,11 +509,13 @@ export const PlotDetailPage: React.FC = () => {
 
       {/* FOURTH: Self-declared Land Records — matching one-by-one list */}
       <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
           <h2 className="text-[17px] font-bold tracking-[-0.01em] text-[var(--ink)]">
             Self-declared records
           </h2>
-          <span className="text-[11.5px] text-[var(--ink-subtle)]">Not verified by OpenZamin</span>
+          <p className="mt-0.5 text-[12px] text-[var(--ink-subtle)]">
+            Records relevant to {terms.label} · Not verified by OpenZamin
+          </p>
         </div>
 
         <dl className="mt-4 divide-y divide-[var(--border)]">
@@ -400,7 +525,7 @@ export const PlotDetailPage: React.FC = () => {
               className="flex items-baseline justify-between gap-4 py-3 text-[14px]"
             >
               <dt className="text-[var(--ink-subtle)]">{row.label}</dt>
-              <dd className="tabular shrink-0 text-right font-semibold text-[var(--ink)]">
+              <dd className="tabular max-w-[52%] text-right font-semibold text-[var(--ink)]">
                 {row.value}
               </dd>
             </div>
