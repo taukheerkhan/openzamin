@@ -436,11 +436,15 @@ export const PostPlotPage: React.FC = () => {
                   onChange={(e) => setCategory(e.target.value as PlotCategory)}
                   className="mt-1 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
                 >
-                  <option>Residential</option>
-                  <option>Farmland</option>
-                  <option>Farmhouse</option>
-                  <option>Commercial</option>
-                  <option>Industrial</option>
+                  <option value="Residential">Residential</option>
+                  <option value="Farmland">Farmland</option>
+                  <option value="Farmhouse">Farmhouse</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Industrial">Industrial</option>
+                  <option value="Flat/Apartment">Flat/Apartment</option>
+                  <option value="Projects">Projects</option>
+                  <option value="Layouts">Layouts</option>
+                  <option value="PG">PG</option>
                 </select>
               </div>
               <div>

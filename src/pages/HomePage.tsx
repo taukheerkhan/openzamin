@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import {
+  BedDouble,
   Bell,
   Bookmark,
+  Building,
   Building2,
   ChevronDown,
   CornerUpRight,
@@ -9,7 +11,9 @@ import {
   Fence,
   Home,
   IndianRupee,
+  Layers,
   LayoutGrid,
+  Map as MapIcon,
   MapPin,
   Plus,
   Route,
@@ -82,16 +86,20 @@ export const HomePage: React.FC = () => {
 
   const groups: CategoryGroup[] = [
     {
-      id: 'land-types',
-      title: 'Land Types',
-      subtitle: 'Pick a land type to explore matching listings',
+      id: 'property-types',
+      title: 'Property Types',
+      subtitle: 'Pick a category to explore matching listings',
       tiles: [
         { id: 'home-cat-residential', label: 'Residential', hint: 'Home plots', icon: Home, onClick: () => openCategory('Residential') },
+        { id: 'home-cat-flat', label: 'Flat/Apartment', hint: '2 & 3 BHK', icon: Building, onClick: () => openCategory('Flat/Apartment') },
+        { id: 'home-cat-projects', label: 'Projects', hint: 'New launches', icon: Layers, onClick: () => openCategory('Projects') },
+        { id: 'home-cat-layouts', label: 'Layouts', hint: 'Plotted sites', icon: MapIcon, onClick: () => openCategory('Layouts') },
+        { id: 'home-cat-pg', label: 'PG', hint: 'Co-living stays', icon: BedDouble, onClick: () => openCategory('PG') },
         { id: 'home-cat-farmland', label: 'Farmland', hint: 'Agri land', icon: Sprout, onClick: () => openCategory('Farmland') },
         { id: 'home-cat-farmhouse', label: 'Farmhouse', hint: 'Estate land', icon: Trees, onClick: () => openCategory('Farmhouse') },
         { id: 'home-cat-commercial', label: 'Commercial', hint: 'Business sites', icon: Store, onClick: () => openCategory('Commercial') },
         { id: 'home-cat-industrial', label: 'Industrial', hint: 'Land parcels', icon: Factory, onClick: () => openCategory('Industrial') },
-        { id: 'home-cat-all', label: 'All Land', hint: 'Browse all', icon: LayoutGrid, onClick: () => openCategory('All') },
+        { id: 'home-cat-all', label: 'All', hint: 'Browse all', icon: LayoutGrid, onClick: () => openCategory('All') },
       ],
     },
     {
@@ -282,9 +290,11 @@ export const HomePage: React.FC = () => {
 
             <div
               className={`mt-5 grid gap-2.5 sm:gap-3 ${
-                group.tiles.length === 5
-                  ? 'grid-cols-3 sm:grid-cols-5'
-                  : 'grid-cols-3 sm:grid-cols-6'
+                group.tiles.length === 10
+                  ? 'grid-cols-2 sm:grid-cols-5'
+                  : group.tiles.length === 5
+                    ? 'grid-cols-3 sm:grid-cols-5'
+                    : 'grid-cols-3 sm:grid-cols-6'
               }`}
             >
               {group.tiles.map((tile) => {

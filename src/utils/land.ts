@@ -57,7 +57,55 @@ const LAND_TERMS_MAP: Record<PlotCategory, LandTerms> = {
     settingCorner: 'Corner parcel',
     settingStandard: 'Industrial parcel',
   },
+  'Flat/Apartment': {
+    label: 'Flat / Apartment',
+    plural: 'Flats & Apartments',
+    noun: 'apartment',
+    areaLabel: 'Built-up Area',
+    refLabel: 'Unit / Tower No.',
+    settingCorner: 'Corner unit',
+    settingStandard: 'Apartment unit',
+  },
+  Projects: {
+    label: 'Project',
+    plural: 'Projects',
+    noun: 'project',
+    areaLabel: 'Project / Unit Area',
+    refLabel: 'Phase / RERA Ref',
+    settingCorner: 'Corner phase',
+    settingStandard: 'Gated project',
+  },
+  Layouts: {
+    label: 'Layout',
+    plural: 'Layouts',
+    noun: 'layout',
+    areaLabel: 'Layout / Site Area',
+    refLabel: 'Layout / Approval Ref',
+    settingCorner: 'Corner layout',
+    settingStandard: 'Plotted layout',
+  },
+  PG: {
+    label: 'PG / Co-living',
+    plural: 'PG & Co-living',
+    noun: 'PG',
+    areaLabel: 'Room Area',
+    refLabel: 'Building / Ref No.',
+    settingCorner: 'Corner building',
+    settingStandard: 'Shared / Private PG',
+  },
 };
+
+export const ALL_CATEGORIES: PlotCategory[] = [
+  'Residential',
+  'Farmland',
+  'Farmhouse',
+  'Commercial',
+  'Industrial',
+  'Flat/Apartment',
+  'Projects',
+  'Layouts',
+  'PG',
+];
 
 export function getLandTerms(category: PlotCategory): LandTerms {
   return LAND_TERMS_MAP[category] ?? LAND_TERMS_MAP.Residential;

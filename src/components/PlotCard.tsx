@@ -113,13 +113,18 @@ export const PlotCard: React.FC<PlotCardProps> = ({
             <div className="flex items-baseline gap-1.5">
               <span className="tabular text-[22px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                 {formatInrCompact(plot.priceInr)}
+                {plot.category === 'PG' && (
+                  <span className="ml-0.5 text-[13px] font-medium text-[var(--ink-subtle)]">/mo</span>
+                )}
               </span>
               {plot.negotiable && (
                 <span className="text-[11.5px] font-medium text-[var(--ink-subtle)]">Neg.</span>
               )}
             </div>
             <span className="tabular text-[13px] font-semibold text-[var(--primary)]">
-              {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
+              {plot.category === 'PG'
+                ? 'Monthly'
+                : formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
             </span>
           </div>
 

@@ -262,15 +262,20 @@ export const PlotDetailPage: React.FC = () => {
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5">
           <div>
             <p className="text-[11.5px] font-medium uppercase tracking-[0.05em] text-[var(--ink-subtle)]">
-              Asking price
+              {plot.category === 'PG' ? 'Monthly rent' : 'Asking price'}
             </p>
             <p className="tabular mt-0.5 text-[30px] font-bold leading-none tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
               {formatInrCompact(plot.priceInr)}
+              {plot.category === 'PG' && (
+                <span className="ml-1 text-[15px] font-medium text-[var(--ink-subtle)]">/month</span>
+              )}
             </p>
           </div>
           <div className="text-right">
             <p className="tabular text-[14px] font-semibold text-[var(--ink)]">
-              {formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
+              {plot.category === 'PG'
+                ? plot.dimensions
+                : formatRate(plot.priceInr, plot.areaSqFt, displayUnit)}
             </p>
             <p className="mt-0.5 text-[12.5px] text-[var(--ink-subtle)]">
               {plot.negotiable ? 'Negotiable' : 'Fixed price'} · {formatArea(plot.areaSqFt, displayUnit)}

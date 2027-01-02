@@ -5,7 +5,11 @@ export type PlotCategory =
   | 'Farmland'
   | 'Farmhouse'
   | 'Commercial'
-  | 'Industrial';
+  | 'Industrial'
+  | 'Flat/Apartment'
+  | 'Projects'
+  | 'Layouts'
+  | 'PG';
 
 export type SellerRole =
   | 'Direct Owner'

@@ -17,6 +17,10 @@ import { ALL_UNITS, UNIT_LABELS, daysSince, getLandTerms, ratePerSqFt } from '..
 const CATEGORIES: Array<{ id: 'All' | PlotCategory; label: string }> = [
   { id: 'All', label: 'All' },
   { id: 'Residential', label: 'Residential' },
+  { id: 'Flat/Apartment', label: 'Flat/Apartment' },
+  { id: 'Projects', label: 'Projects' },
+  { id: 'Layouts', label: 'Layouts' },
+  { id: 'PG', label: 'PG' },
   { id: 'Farmland', label: 'Farmland' },
   { id: 'Farmhouse', label: 'Farmhouse' },
   { id: 'Commercial', label: 'Commercial' },

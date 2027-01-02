@@ -111,12 +111,21 @@ function loadInitialState(): PersistedState {
         const mergedUsers = [...storedUsers];
         if (!hasDemoBuyer) mergedUsers.push(SEED_DEMO_ACCOUNTS[0]);
         if (!hasDemoSeller) mergedUsers.push(SEED_DEMO_ACCOUNTS[1]);
+        const mergedListings = parsed.listings.map((p) => ({
+          ...p,
+          viewsCount: typeof p.viewsCount === 'number' ? p.viewsCount : 0,
+          savesCount: typeof p.savesCount === 'number' ? p.savesCount : 0,
+        }));
+        const existingCategories = new Set(mergedListings.map((p) => p.category));
+        const existingIds = new Set(mergedListings.map((p) => p.id));
+        for (const seed of SEED_PLOTS) {
+          if (!existingCategories.has(seed.category) && !existingIds.has(seed.id)) {
+            mergedListings.push(seed);
+            existingIds.add(seed.id);
+          }
+        }
         return {
-          listings: parsed.listings.map((p) => ({
-            ...p,
-            viewsCount: typeof p.viewsCount === 'number' ? p.viewsCount : 0,
-            savesCount: typeof p.savesCount === 'number' ? p.savesCount : 0,
-          })),
+          listings: mergedListings,
           users: mergedUsers,
           currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : null,
           savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
